@@ -30,5 +30,6 @@ data class ExploreScreenActions(
     val onSearchLoadNext: () -> Unit = {},
     val onSearchListingClick: (String) -> Unit = {},
     val onSearchAssistantClick: (() -> Unit)? = null,
+    val onFiltersOpen: (() -> Unit)? = null,
     val onFiltersApplied: ((ExploreTab, ExploreFilters) -> Unit)? = null,
 )

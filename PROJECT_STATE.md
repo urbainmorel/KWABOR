@@ -733,3 +733,10 @@ avec les filtres de prix en XOF sur Hôtels & Restaurants et les périodes civil
 un cache distinct pour chaque requête. Le multi-ville, le compteur en direct et les filtres dans
 Search restent suivis dans le backlog. Le test des suggestions sur iPhone et la distribution
 interne restent suivis dans le [plan de bêta fermée](docs/closed-beta-delivery-plan.md).
+
+La revue des filtres a vérifié le cycle de vie de la mesure du premier écran exploitable.
+Le panneau ouvert invalide la mesure en cours sur Android et iOS. Les deux contrôleurs conservent
+les vérifications du consentement aux diagnostics et de l’activité de l’application avant la
+collecte. Les valeurs saisies dans les filtres alimentent uniquement la requête du catalogue.
+À Cotonou, une lecture de staging a isolé un établissement sur dix avec deux bornes de prix
+identiques et un événement sur cinq avec une fenêtre d’une journée civile du Bénin.

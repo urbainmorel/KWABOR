@@ -6,6 +6,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
@@ -14,6 +15,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kwabor.android.observability.AndroidExploreFirstUsableViewportReporter
 import com.kwabor.android.presentation.search.SearchIntent
+import com.kwabor.android.ui.screens.explore.ExploreFiltersSheet
 import com.kwabor.android.ui.screens.explore.ExploreScreen
 import com.kwabor.android.ui.screens.explore.ExploreScreenActions
 import com.kwabor.android.ui.screens.explore.ExploreScreenUiModel
@@ -21,6 +23,7 @@ import com.kwabor.android.ui.screens.explore.ExploreViewportPerformanceBinding
 import com.kwabor.shared.i18n.KwaborStrings
 import com.kwabor.shared.presentation.detail.CatalogDetailIntent
 import com.kwabor.shared.presentation.detail.CatalogDetailUiState
+import com.kwabor.shared.presentation.explore.ExploreTab
 import com.kwabor.shared.presentation.explore.ExploreUiState
 
 @Composable
@@ -35,15 +38,21 @@ internal fun ExploreRoute(
     val detailState by dependencies.catalogDetailViewModel.state.collectAsStateWithLifecycle()
     val performanceCollectionAllowed by
         dependencies.observabilityController.performanceCollectionAllowed.collectAsStateWithLifecycle()
+    var filterSheetTab by rememberSaveable(exploreState.selectedTab) { mutableStateOf<ExploreTab?>(null) }
+    val exploreUnobscured = !searchState.isActive && !exploreState.isCitySelectorOpen &&
+        detailState is CatalogDetailUiState.Closed
+    val filtersVisible = exploreUnobscured && filterSheetTab == exploreState.selectedTab
     val performanceSampleGeneration = rememberExplorePerformanceSampleGeneration(
         reporter = dependencies.exploreFirstUsableViewportReporter,
-        surfaceVisible =
-        !searchState.isActive &&
-            !exploreState.isCitySelectorOpen &&
-            detailState is CatalogDetailUiState.Closed,
+        surfaceVisible = exploreUnobscured && !filtersVisible,
         performanceCollectionAllowed = performanceCollectionAllowed,
     )
     SearchExploreContextEffect(dependencies = dependencies, exploreState = exploreState)
+    val actions = rememberExploreRouteActions(
+        dependencies = dependencies,
+        exploreState = exploreState,
+        onGuideDiscoveryRequested = onGuideDiscoveryRequested,
+    )
 
     ExploreScreen(
         model = ExploreScreenUiModel(
@@ -59,12 +68,19 @@ internal fun ExploreRoute(
         strings = strings,
         mediaUrlPolicy = dependencies.listingMediaUrlPolicy,
         modifier = modifier,
-        actions = rememberExploreRouteActions(
-            dependencies = dependencies,
-            exploreState = exploreState,
-            onGuideDiscoveryRequested = onGuideDiscoveryRequested,
-        ),
+        actions = actions.copy(onFiltersOpen = { filterSheetTab = exploreState.selectedTab }),
     )
+    if (filtersVisible) {
+        ExploreFiltersSheet(
+            state = exploreState,
+            strings = strings.exploreFilters,
+            onDismiss = { filterSheetTab = null },
+            onApply = { filters ->
+                filterSheetTab = null
+                actions.onFiltersApplied?.invoke(exploreState.selectedTab, filters)
+            },
+        )
+    }
 }
 
 @Composable

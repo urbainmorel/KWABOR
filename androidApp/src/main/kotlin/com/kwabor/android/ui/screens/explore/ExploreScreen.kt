@@ -2,7 +2,6 @@ package com.kwabor.android.ui.screens.explore
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,13 +30,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.PersonSearch
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -46,10 +43,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -517,60 +511,6 @@ private fun ExploreHeader(
         if (!searchState.isActive || searchState.scope == SearchScope.ActiveTab) {
             ExploreChips(state.chips, state.selectedChipId, actions.onChipSelected)
         }
-    }
-}
-
-@Composable
-private fun ExploreSearchAndFilters(
-    state: ExploreUiState,
-    searchState: SearchUiState,
-    strings: KwaborStrings,
-    actions: ExploreScreenActions,
-) {
-    val onApply = actions.onFiltersApplied
-    var showFilters by rememberSaveable(state.selectedTab.name) { mutableStateOf(false) }
-    val canShowFilters = !searchState.isActive && !state.isPlacesTabSelected && onApply != null
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(KwaborSpacing.Sm),
-    ) {
-        Box(modifier = Modifier.weight(1f)) {
-            ExploreSearchControl(searchState, strings, actions)
-        }
-        if (canShowFilters) {
-            ExploreFilterButton(state.filters.isActive, strings) { showFilters = true }
-        }
-    }
-    if (showFilters && canShowFilters) {
-        ExploreFiltersSheet(
-            state = state,
-            strings = strings.exploreFilters,
-            onDismiss = { showFilters = false },
-            onApply = { filters ->
-                showFilters = false
-                onApply(state.selectedTab, filters)
-            },
-        )
-    }
-}
-
-@Composable
-private fun ExploreFilterButton(isActive: Boolean, strings: KwaborStrings, onClick: () -> Unit) {
-    val color = if (isActive) KwaborColors.SelectionSurface else MaterialTheme.colorScheme.surface
-    val label = if (isActive) strings.exploreFilters.active else strings.exploreFilters.title
-    val outline = if (isActive) {
-        Modifier.border(KwaborSizing.Hairline, MaterialTheme.colorScheme.outline, CircleShape)
-    } else {
-        Modifier
-    }
-    IconButton(
-        onClick = onClick,
-        modifier = Modifier
-            .size(KwaborSizing.MinimumAccessibleTouchTarget)
-            .background(color, CircleShape)
-            .then(outline),
-    ) {
-        Icon(Icons.Filled.Tune, contentDescription = label)
     }
 }
 

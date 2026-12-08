@@ -14,8 +14,7 @@ struct ExploreView: View {
     let performanceCollectionRequested: Bool
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @State private var citySelectorSheetPresentation: ExploreSheetPresentation?
-    @State private var showsFilters = false
+    @State private var headerSheetPresentation: ExploreHeaderSheetPresentation?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -42,7 +41,7 @@ struct ExploreView: View {
                     showsGuideDiscoveryEntry: showsGuideDiscoveryEntry,
                     columns: gridColumns(availableWidth: proxy.size.width),
                     onListingOpen: onListingOpen,
-                    onFiltersOpen: { showsFilters = true }
+                    onFiltersOpen: openFilters
                 )
             }
         }
@@ -57,26 +56,29 @@ struct ExploreView: View {
                 )
             }
         }
-        .sheet(item: citySelectorBinding) { presentation in
-            ExploreCitySelector(store: store)
-                .background {
-                    ExploreSheetDismissalObserver(
-                        token: presentation.token,
-                        onAttached: store.surfacePresentationAttached,
-                        onRemoved: citySelectorPresentationDidRemove
-                    )
-                    .id(presentation.id)
+        .sheet(item: headerSheetBinding) { presentation in
+            Group {
+                switch presentation.content {
+                case .citySelector:
+                    ExploreCitySelector(store: store)
+                case let .filters(tab, currentFilters):
+                    ExploreFiltersSheet(
+                        tab: tab,
+                        filters: currentFilters,
+                        strings: store.strings.exploreFilters
+                    ) { filters in
+                        dismissHeaderSheetPresentation()
+                        store.applyFilters(filters, tab: tab)
+                    }
                 }
-        }
-        .sheet(isPresented: $showsFilters) {
-            let tab = store.state.selectedTab
-            ExploreFiltersSheet(
-                tab: tab,
-                filters: store.state.filters,
-                strings: store.strings.exploreFilters
-            ) { filters in
-                showsFilters = false
-                store.applyFilters(filters, tab: tab)
+            }
+            .background {
+                ExploreSheetDismissalObserver(
+                    token: presentation.token,
+                    onAttached: store.surfacePresentationAttached,
+                    onRemoved: headerSheetPresentationDidRemove
+                )
+                .id(presentation.id)
             }
         }
         .onChange(of: store.authenticationRequest?.id) { _, _ in
@@ -106,7 +108,7 @@ struct ExploreView: View {
             reconcileCitySelectorPresentation(store.state.isCitySelectorOpen)
         }
         .onDisappear {
-            dismissCitySelectorSheetPresentation()
+            dismissHeaderSheetPresentation()
             store.closeCitySelector()
             store.screenDisappeared()
         }
@@ -118,14 +120,14 @@ struct ExploreView: View {
         }
     }
 
-    private var citySelectorBinding: Binding<ExploreSheetPresentation?> {
+    private var headerSheetBinding: Binding<ExploreHeaderSheetPresentation?> {
         Binding(
-            get: { citySelectorSheetPresentation },
+            get: { headerSheetPresentation },
             set: { presentation in
                 if let presentation {
-                    citySelectorSheetPresentation = presentation
+                    headerSheetPresentation = presentation
                 } else {
-                    dismissCitySelectorSheetPresentation()
+                    dismissHeaderSheetPresentation()
                     store.closeCitySelector()
                 }
             }
@@ -134,21 +136,30 @@ struct ExploreView: View {
 
     private func reconcileCitySelectorPresentation(_ isPresented: Bool) {
         if isPresented {
-            guard citySelectorSheetPresentation == nil else { return }
+            guard headerSheetPresentation == nil else { return }
             let token = store.surfacePresentationStarted(.cityselector)
-            citySelectorSheetPresentation = ExploreSheetPresentation(token: token)
-        } else {
-            dismissCitySelectorSheetPresentation()
+            headerSheetPresentation = ExploreHeaderSheetPresentation(token: token, content: .citySelector)
+        } else if headerSheetPresentation?.token.kind == .cityselector {
+            dismissHeaderSheetPresentation()
         }
     }
 
-    private func dismissCitySelectorSheetPresentation() {
-        guard let presentation = citySelectorSheetPresentation else { return }
-        store.surfacePresentationDismissRequested(presentation.token)
-        citySelectorSheetPresentation = nil
+    private func openFilters() {
+        guard headerSheetPresentation == nil, !store.state.isCitySelectorOpen else { return }
+        let token = store.surfacePresentationStarted(.filters)
+        headerSheetPresentation = ExploreHeaderSheetPresentation(
+            token: token,
+            content: .filters(store.state.selectedTab, store.state.filters)
+        )
     }
 
-    private func citySelectorPresentationDidRemove(_ token: ExploreSurfacePresentationToken) {
+    private func dismissHeaderSheetPresentation() {
+        guard let presentation = headerSheetPresentation else { return }
+        store.surfacePresentationDismissRequested(presentation.token)
+        headerSheetPresentation = nil
+    }
+
+    private func headerSheetPresentationDidRemove(_ token: ExploreSurfacePresentationToken) {
         store.surfacePresentationRemoved(token)
     }
 
@@ -192,10 +203,21 @@ struct ExploreView: View {
     private var probeSurfaceUnobscured: Bool {
         !searchStore.state.isActive &&
             !store.state.isCitySelectorOpen &&
-            !showsFilters &&
             !store.surfacePresentationObscured &&
             !isObscured
     }
+}
+
+private struct ExploreHeaderSheetPresentation: Identifiable {
+    enum Content {
+        case citySelector
+        case filters(ExploreTab, ExploreFilters)
+    }
+
+    let token: ExploreSurfacePresentationToken
+    let content: Content
+
+    var id: Int64 { token.generation }
 }
 
 struct ExploreSheetPresentation: Identifiable {
@@ -525,7 +547,7 @@ private struct ExploreFiltersSheet: View {
                 if tab == .events {
                     Picker(strings.allDates, selection: $period) {
                         ForEach(
-                            [ExploreEventPeriod.all, .today, .weekend, .thisWeek, .thisMonth, .nextMonth],
+                            [ExploreEventPeriod.all, .today, .weekend, .thisweek, .thismonth, .nextmonth],
                             id: \.self
                         ) { option in
                             Text(option.label(strings: strings)).tag(option)
