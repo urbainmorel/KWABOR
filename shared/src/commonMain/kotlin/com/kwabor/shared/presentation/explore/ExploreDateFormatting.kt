@@ -15,7 +15,7 @@ internal fun Long.toExploreDateLabel(strings: ExploreDateStrings): String {
     return "$day ${strings.monthNames[monthIndex]} ${strings.forwardIndicator}"
 }
 
-private val EXPLORE_BENIN_TIME_ZONE = TimeZone.of("Africa/Porto-Novo")
+internal val EXPLORE_BENIN_TIME_ZONE = TimeZone.of("Africa/Porto-Novo")
 private const val ISO_MONTH_START_INDEX = 5
 private const val ISO_MONTH_END_INDEX = 7
 private const val ISO_DAY_START_INDEX = 8

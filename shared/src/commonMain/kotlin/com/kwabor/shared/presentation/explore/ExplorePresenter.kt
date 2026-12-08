@@ -53,6 +53,7 @@ class ExplorePresenter(
         return initialExploreUiState(strings = strings, request = request).copy(
             selectedCityId = request.selectedCityId ?: preferences.exploreCityId ?: DEFAULT_EXPLORE_CITY_ID,
             currency = preferences.displayCurrency,
+            eventWindow = request.filters.eventPeriod.windowAt(clockProvider.nowEpochMilliseconds()),
             isLocalCacheUnavailable = preferencesResult is DomainResult.Failure || preferencesResult == null,
         )
     }
@@ -70,15 +71,24 @@ class ExplorePresenter(
         }
 
     suspend fun refresh(state: ExploreUiState, strings: KwaborStrings): ExploreUiState {
-        val result = exploreFeedRepository.refresh(state.toFeedQuery())
+        val eventWindow = state.filters.eventPeriod.windowAt(clockProvider.nowEpochMilliseconds())
+        val current = if (eventWindow == state.eventWindow) {
+            state
+        } else {
+            loadCached(
+                state.copy(eventWindow = eventWindow, listings = emptyList(), feedSnapshot = null, nextCursor = null),
+                strings,
+            )
+        }
+        val result = exploreFeedRepository.refresh(current.toFeedQuery())
         return when (result) {
             is DomainResult.Success -> applyNetworkSnapshot(
-                state = state,
+                state = current,
                 snapshot = result.value,
                 strings = strings,
                 interactionListingIds = result.value.items.map(ListingSummary::id),
             )
-            is DomainResult.Failure -> refreshAfterFilterValidationOrFail(state, strings, result.error)
+            is DomainResult.Failure -> refreshAfterFilterValidationOrFail(current, strings, result.error)
         }
     }
 
@@ -374,6 +384,8 @@ private fun ExploreUiState.toFeedQuery(): ExploreFeedQuery = ExploreFeedQuery(
         listingType = selectedTab.toListingType(),
         onlyPublished = true,
     ),
+    priceRange = filters.priceRange,
+    eventWindow = eventWindow,
     pageSize = EXPLORE_PAGE_SIZE,
 )
 

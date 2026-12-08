@@ -208,6 +208,17 @@ final class ExploreStore: ObservableObject {
         controller.feedActions.selectChip(chipId: chipID)
     }
 
+    func applyFilters(_ filters: ExploreFilters, tab: ExploreTab) {
+        controller.feedActions.applyFilters(tab: tab, filters: filters)
+    }
+
+    func resetFilters() {
+        applyFilters(
+            ExploreFilters(priceRange: ExplorePriceRange(minimumXof: nil, maximumXof: nil), eventPeriod: .all),
+            tab: state.selectedTab
+        )
+    }
+
     func retry() {
         paginationGuard.reset()
         controller.feedActions.retry()
@@ -341,6 +352,7 @@ final class ExploreStore: ObservableObject {
         if didSelectedTabChange(previousState, updatedState) ||
             previousState.selectedChipId != updatedState.selectedChipId ||
             previousState.selectedCityId != updatedState.selectedCityId ||
+            previousState.filters != updatedState.filters ||
             (!previousState.isRefreshing && updatedState.isRefreshing) {
             paginationGuard.reset()
         }

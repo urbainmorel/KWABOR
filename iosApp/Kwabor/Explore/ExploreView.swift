@@ -15,6 +15,7 @@ struct ExploreView: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var citySelectorSheetPresentation: ExploreSheetPresentation?
+    @State private var showsFilters = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -40,7 +41,8 @@ struct ExploreView: View {
                     guideDiscoveryStore: guideDiscoveryStore,
                     showsGuideDiscoveryEntry: showsGuideDiscoveryEntry,
                     columns: gridColumns(availableWidth: proxy.size.width),
-                    onListingOpen: onListingOpen
+                    onListingOpen: onListingOpen,
+                    onFiltersOpen: { showsFilters = true }
                 )
             }
         }
@@ -65,6 +67,17 @@ struct ExploreView: View {
                     )
                     .id(presentation.id)
                 }
+        }
+        .sheet(isPresented: $showsFilters) {
+            let tab = store.state.selectedTab
+            ExploreFiltersSheet(
+                tab: tab,
+                filters: store.state.filters,
+                strings: store.strings.exploreFilters
+            ) { filters in
+                showsFilters = false
+                store.applyFilters(filters, tab: tab)
+            }
         }
         .onChange(of: store.authenticationRequest?.id) { _, _ in
             guard let request = store.authenticationRequest else { return }
@@ -179,6 +192,7 @@ struct ExploreView: View {
     private var probeSurfaceUnobscured: Bool {
         !searchStore.state.isActive &&
             !store.state.isCitySelectorOpen &&
+            !showsFilters &&
             !store.surfacePresentationObscured &&
             !isObscured
     }
@@ -365,6 +379,7 @@ private struct ExploreScrollContent: View {
     let showsGuideDiscoveryEntry: Bool
     let columns: [GridItem]
     let onListingOpen: (String) -> Void
+    let onFiltersOpen: () -> Void
 
     var body: some View {
         ScrollView {
@@ -377,7 +392,7 @@ private struct ExploreScrollContent: View {
                     }
                     ExploreTransientBanners(store: store)
                 }
-                ExploreHeader(store: store, searchStore: searchStore)
+                ExploreHeader(store: store, searchStore: searchStore, onFiltersOpen: onFiltersOpen)
                 if searchStore.state.isActive {
                     SearchActiveContent(
                         store: searchStore,
@@ -423,6 +438,7 @@ private struct ExploreScrollContent: View {
 private struct ExploreHeader: View {
     @ObservedObject var store: ExploreStore
     @ObservedObject var searchStore: SearchStore
+    let onFiltersOpen: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: KwaborDesignTokens.Spacing.md) {
@@ -448,15 +464,109 @@ private struct ExploreHeader: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             ExploreTabs(store: store)
-            SearchEntryField(
-                searchStore: searchStore,
-                exploreState: store.state
-            )
+            HStack(spacing: KwaborDesignTokens.Spacing.sm) {
+                SearchEntryField(searchStore: searchStore, exploreState: store.state)
+                if !store.state.isPlacesTabSelected && !searchStore.state.isActive {
+                    Button(action: onFiltersOpen) {
+                        Image(systemName: "slider.horizontal.3")
+                            .foregroundStyle(KwaborDesignTokens.ColorToken.ink950)
+                            .frame(
+                                width: KwaborDesignTokens.Sizing.minimumAccessibleTouchTarget,
+                                height: KwaborDesignTokens.Sizing.minimumAccessibleTouchTarget
+                            )
+                            .background(KwaborDesignTokens.ColorToken.ink100, in: Circle())
+                            .overlay {
+                                if store.state.filters.isActive {
+                                    Circle().strokeBorder(KwaborDesignTokens.ColorToken.ink500)
+                                }
+                            }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(
+                        store.state.filters.isActive
+                            ? store.strings.exploreFilters.active
+                            : store.strings.exploreFilters.title
+                    )
+                }
+            }
             if !store.state.chips.isEmpty,
                (!searchStore.state.isActive || searchStore.state.isActiveTabScope) {
                 ExploreChips(store: store)
             }
         }
+    }
+}
+
+private struct ExploreFiltersSheet: View {
+    let tab: ExploreTab
+    let strings: ExploreFilterStrings
+    let onApply: (ExploreFilters) -> Void
+    @State private var period: ExploreEventPeriod
+    @State private var minimum: String
+    @State private var maximum: String
+
+    init(
+        tab: ExploreTab,
+        filters: ExploreFilters,
+        strings: ExploreFilterStrings,
+        onApply: @escaping (ExploreFilters) -> Void
+    ) {
+        self.tab = tab
+        self.strings = strings
+        self.onApply = onApply
+        _period = State(initialValue: filters.eventPeriod)
+        _minimum = State(initialValue: filters.priceRange.minimumXof?.stringValue ?? "")
+        _maximum = State(initialValue: filters.priceRange.maximumXof?.stringValue ?? "")
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if tab == .events {
+                    Picker(strings.allDates, selection: $period) {
+                        ForEach(
+                            [ExploreEventPeriod.all, .today, .weekend, .thisWeek, .thisMonth, .nextMonth],
+                            id: \.self
+                        ) { option in
+                            Text(option.label(strings: strings)).tag(option)
+                        }
+                    }
+                    .pickerStyle(.inline)
+                    .labelsHidden()
+                } else {
+                    TextField(strings.minimumPrice, text: $minimum).keyboardType(.numberPad)
+                    TextField(strings.maximumPrice, text: $maximum).keyboardType(.numberPad)
+                    if priceRange == nil {
+                        Text(strings.invalidPrice)
+                            .foregroundStyle(KwaborDesignTokens.ColorToken.ticket)
+                    }
+                }
+            }
+            .navigationTitle(strings.title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(strings.reset) {
+                        period = .all
+                        minimum = ""
+                        maximum = ""
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(strings.apply) {
+                        if let priceRange {
+                            onApply(ExploreFilters(priceRange: priceRange, eventPeriod: period))
+                        }
+                    }
+                    .disabled(priceRange == nil)
+                }
+            }
+        }
+        .tint(KwaborDesignTokens.ColorToken.ink950)
+    }
+
+    private var priceRange: ExplorePriceRange? {
+        ExploreFiltersKt.parseExplorePriceRange(minimum: minimum, maximum: maximum)
     }
 }
 
@@ -562,6 +672,13 @@ private struct ExploreFeedContent: View {
                 supportingText: errorMessage,
                 actionLabel: store.strings.retry,
                 action: store.retry
+            )
+        } else if store.state.isEmpty && store.state.filters.isActive {
+            ExploreStateMessage(
+                title: store.strings.exploreFilters.emptyTitle,
+                supportingText: nil,
+                actionLabel: store.strings.exploreFilters.reset,
+                action: store.resetFilters
             )
         } else if store.state.isEmpty {
             ExploreStateMessage(

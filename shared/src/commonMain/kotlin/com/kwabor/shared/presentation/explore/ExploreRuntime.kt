@@ -33,6 +33,8 @@ sealed interface ExploreIntent {
 
     data class SelectChip(val chipId: String) : Feed
 
+    data class ApplyFilters(val tab: ExploreTab, val filters: ExploreFilters) : Feed
+
     data object Retry : Feed
 
     data object Refresh : Feed
@@ -224,6 +226,19 @@ class ExploreRuntime(
                         selectedChipId = intent.chipId.takeUnless { chipId ->
                             chipId == requested.selectedChipId
                         },
+                        selectedCityId = requested.selectedCityId ?: current.selectedCityId,
+                    ),
+                )
+            }
+            is ExploreIntent.ApplyFilters -> if (
+                intent.tab == requested.selectedTab &&
+                intent.filters.appliesTo(intent.tab) &&
+                intent.filters != requested.filters
+            ) {
+                viewerSessionCoordinator.invalidateFeedContext()
+                load(
+                    requested.copy(
+                        filters = intent.filters,
                         selectedCityId = requested.selectedCityId ?: current.selectedCityId,
                     ),
                 )
@@ -1372,6 +1387,7 @@ internal fun ExploreUiState.toLoadRequest(): ExploreLoadRequest = ExploreLoadReq
     selectedTab = selectedTab,
     selectedChipId = selectedChipId,
     selectedCityId = selectedCityId,
+    filters = filters,
 )
 
 private fun ExploreUiState.canAttemptAppend(): Boolean =

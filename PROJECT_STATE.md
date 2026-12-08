@@ -580,6 +580,9 @@ et [vérifiée](https://github.com/urbainmorel/KWABOR/actions/runs/45407183771) 
 En invité, « mém gan » renvoie la Cour des Mémoires de Ganhi à Cotonou dans la portée Lieux.
 Le test sur émulateur Android a identifié un chevauchement du clavier et de la première suggestion
 sur petit écran. L'en-tête pendant la saisie est compact et la grille tient compte du clavier.
+Le 25 novembre 2026, l’APK `0.1.0-staging` du commit `4033a2bd419b886cf66f5c4c370a92bec719e042`
+a été installé par USB sur le Tecno. La saisie de « gan » avec le clavier ouvert a affiché
+« Cour des Mémoires de Ganhi ». Un appui sur la suggestion a ouvert la fiche.
 
 BETA-STAGING-001 est le chemin critique après la validation du catalogue sur le Tecno. La
 qualification Auth, le test iOS, les distributions signées et le pilote sont suivis dans
@@ -723,6 +726,10 @@ message a été vérifiée sur le Tecno après mise à jour de l’APK staging e
 
 ## Prochaine tâche logique
 
-Poursuivre le parcours de découverte de la [V1 complète](docs/v1-production-delivery.md).
-La vérification des suggestions sur les appareils physiques et la distribution interne restent
-suivies dans le [plan de bêta fermée](docs/closed-beta-delivery-plan.md).
+Le 8 décembre 2026, le mainteneur a reporté la distribution interne en attendant les comptes
+Apple Developer et Google Play Console. La [V1 complète](docs/v1-production-delivery.md) avance
+avec les filtres de prix en XOF sur Hôtels & Restaurants et les périodes civiles du Bénin sur
+Événements. Android et iOS envoient les filtres au contrat catalogue V2 et conservent
+un cache distinct pour chaque requête. Le multi-ville, le compteur en direct et les filtres dans
+Search restent suivis dans le backlog. Le test des suggestions sur iPhone et la distribution
+interne restent suivis dans le [plan de bêta fermée](docs/closed-beta-delivery-plan.md).

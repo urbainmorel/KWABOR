@@ -1,6 +1,7 @@
 package com.kwabor.android.ui.screens.explore
 
 import com.kwabor.shared.presentation.explore.ExploreChip
+import com.kwabor.shared.presentation.explore.ExploreFilters
 import com.kwabor.shared.presentation.explore.ExploreTab
 import com.kwabor.shared.presentation.search.SearchScope
 
@@ -29,4 +30,5 @@ data class ExploreScreenActions(
     val onSearchLoadNext: () -> Unit = {},
     val onSearchListingClick: (String) -> Unit = {},
     val onSearchAssistantClick: (() -> Unit)? = null,
+    val onFiltersApplied: ((ExploreTab, ExploreFilters) -> Unit)? = null,
 )

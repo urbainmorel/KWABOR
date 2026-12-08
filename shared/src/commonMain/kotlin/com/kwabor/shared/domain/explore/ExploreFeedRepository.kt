@@ -11,16 +11,39 @@ import com.kwabor.shared.domain.core.DomainResult
 data class ExploreFeedQuery(
     val filters: ListingFilters = ListingFilters(listingType = ListingType.Place),
     val pageSize: Int = ListingPageRequest.DEFAULT_LIMIT,
+    val priceRange: ExplorePriceRange = ExplorePriceRange(),
+    val eventWindow: ExploreEventWindow? = null,
 ) {
     init {
         require(filters.onlyPublished) { "Explore only supports published listings." }
         require(filters.listingType != null) { "Explore listing type is required." }
+        require(priceRange.isEmpty || filters.listingType == ListingType.Establishment) {
+            "Explore price filters require establishment listings."
+        }
+        require(eventWindow == null || filters.listingType == ListingType.Event) {
+            "Explore event window requires event listings."
+        }
         filters.cityId.requireValidOptionalFilterId("city")
         filters.categoryId.requireValidOptionalFilterId("category")
         require(pageSize in 1..MAX_EXPLORE_FEED_PAGE_SIZE) {
             "Explore page size must be between 1 and $MAX_EXPLORE_FEED_PAGE_SIZE."
         }
     }
+}
+
+data class ExplorePriceRange(
+    val minimumXof: Int? = null,
+    val maximumXof: Int? = null,
+) {
+    init {
+        require(minimumXof == null || minimumXof >= 0) { "Explore minimum price is invalid." }
+        require(maximumXof == null || maximumXof >= 0) { "Explore maximum price is invalid." }
+        require(minimumXof == null || maximumXof == null || minimumXof <= maximumXof) {
+            "Explore price range is invalid."
+        }
+    }
+
+    val isEmpty: Boolean get() = minimumXof == null && maximumXof == null
 }
 
 data class ExploreFeedSnapshot(

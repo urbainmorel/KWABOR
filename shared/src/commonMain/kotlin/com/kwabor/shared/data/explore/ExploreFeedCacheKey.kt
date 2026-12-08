@@ -24,6 +24,18 @@ private fun ExploreFeedQuery.toVersionedCacheKey(version: String): String = buil
     append(if (filters.onlyPublished) "1" else "0")
     append("|pageSize=")
     append(pageSize)
+    if (!priceRange.isEmpty) {
+        append("|priceMin=")
+        append(priceRange.minimumXof)
+        append("|priceMax=")
+        append(priceRange.maximumXof)
+    }
+    eventWindow?.let { window ->
+        append("|eventStart=")
+        append(window.startAtEpochMilliseconds)
+        append("|eventEnd=")
+        append(window.endExclusiveAtEpochMilliseconds)
+    }
 }
 
 private fun String?.toLengthPrefixedValue(): String = when (this) {

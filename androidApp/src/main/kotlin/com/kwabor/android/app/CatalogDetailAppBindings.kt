@@ -16,6 +16,7 @@ internal fun ExploreViewModel.detailEnabledScreenActions(
 ): ExploreScreenActions = ExploreScreenActions(
     onTabSelected = { tab -> onIntent(ExploreIntent.SelectTab(tab)) },
     onChipSelected = { chip -> onIntent(ExploreIntent.SelectChip(chip)) },
+    onFiltersApplied = { tab, filters -> onIntent(ExploreIntent.ApplyFilters(tab, filters)) },
     onListingClick = onListingClick,
     onRetry = { onIntent(ExploreIntent.Retry) },
     onRefresh = { onIntent(ExploreIntent.Refresh) },

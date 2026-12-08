@@ -2,6 +2,7 @@ package com.kwabor.shared.presentation.explore
 
 import com.kwabor.shared.domain.catalog.ListingType
 import com.kwabor.shared.domain.core.DomainResult
+import com.kwabor.shared.domain.explore.ExploreEventWindow
 import com.kwabor.shared.domain.explore.ExploreFeedSnapshot
 import com.kwabor.shared.domain.money.KwaborCurrency
 import com.kwabor.shared.domain.money.MoneyXof
@@ -32,6 +33,7 @@ data class ExploreLoadRequest(
     val selectedTab: ExploreTab = ExploreTab.Places,
     val selectedChipId: String? = null,
     val selectedCityId: String? = null,
+    val filters: ExploreFilters = ExploreFilters(),
 )
 
 data class ExploreListingItem(
@@ -107,6 +109,8 @@ data class ExploreUiState(
     val interactionMessage: String? = null,
     val pendingAuthInteraction: PendingExploreAuthInteraction? = null,
     val queuedInteractions: List<QueuedExploreInteraction> = emptyList(),
+    val filters: ExploreFilters = ExploreFilters(),
+    internal val eventWindow: ExploreEventWindow? = null,
     internal val contentIsOffline: Boolean = false,
     internal val viewerScope: ViewerSessionScope = ViewerSessionScope.InitialGuest,
 ) {
@@ -179,6 +183,7 @@ fun initialExploreUiState(strings: KwaborStrings, request: ExploreLoadRequest = 
         selectedCityId = request.selectedCityId,
         selectedTab = request.selectedTab,
         selectedChipId = request.selectedChipId,
+        filters = request.filters,
         chips = emptyList(),
         listings = emptyList(),
     )
