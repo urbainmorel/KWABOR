@@ -112,18 +112,13 @@ fun ExploreScreen(
             actions = actions,
         )
     }
-    if (state.isCitySelectorOpen) {
-        ExploreCitySelectorSheet(
-            state = state,
-            strings = strings,
-            actions = actions,
-        )
-    }
+    ExploreScreenSheets(model, strings, actions)
 }
 
 data class ExploreScreenUiModel(
     val state: ExploreUiState,
     val searchState: SearchUiState = SearchUiState(),
+    val showsFilters: Boolean = false,
     val showGuideDiscoveryEntry: Boolean = true,
     val viewportPerformance: ExploreViewportPerformanceBinding = ExploreViewportPerformanceBinding.Disabled,
 )

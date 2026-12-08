@@ -15,7 +15,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kwabor.android.observability.AndroidExploreFirstUsableViewportReporter
 import com.kwabor.android.presentation.search.SearchIntent
-import com.kwabor.android.ui.screens.explore.ExploreFiltersSheet
 import com.kwabor.android.ui.screens.explore.ExploreScreen
 import com.kwabor.android.ui.screens.explore.ExploreScreenActions
 import com.kwabor.android.ui.screens.explore.ExploreScreenUiModel
@@ -48,16 +47,16 @@ internal fun ExploreRoute(
         performanceCollectionAllowed = performanceCollectionAllowed,
     )
     SearchExploreContextEffect(dependencies = dependencies, exploreState = exploreState)
-    val actions = rememberExploreRouteActions(
-        dependencies = dependencies,
-        exploreState = exploreState,
-        onGuideDiscoveryRequested = onGuideDiscoveryRequested,
+    val actions = rememberExploreRouteActions(dependencies, exploreState, onGuideDiscoveryRequested).copy(
+        onFiltersOpen = { filterSheetTab = exploreState.selectedTab },
+        onFiltersDismiss = { filterSheetTab = null },
     )
 
     ExploreScreen(
         model = ExploreScreenUiModel(
             state = exploreState,
             searchState = searchState,
+            showsFilters = filtersVisible,
             showGuideDiscoveryEntry = dependencies.rootNavigationProfile ==
                 com.kwabor.shared.presentation.navigation.RootNavigationProfile.Full,
             viewportPerformance = ExploreViewportPerformanceBinding(
@@ -68,19 +67,8 @@ internal fun ExploreRoute(
         strings = strings,
         mediaUrlPolicy = dependencies.listingMediaUrlPolicy,
         modifier = modifier,
-        actions = actions.copy(onFiltersOpen = { filterSheetTab = exploreState.selectedTab }),
+        actions = actions,
     )
-    if (filtersVisible) {
-        ExploreFiltersSheet(
-            state = exploreState,
-            strings = strings.exploreFilters,
-            onDismiss = { filterSheetTab = null },
-            onApply = { filters ->
-                filterSheetTab = null
-                actions.onFiltersApplied?.invoke(exploreState.selectedTab, filters)
-            },
-        )
-    }
 }
 
 @Composable

@@ -227,7 +227,7 @@ FUV_CRITICAL_SOURCE_SHA256 = {
     "shared/src/commonMain/kotlin/com/kwabor/shared/presentation/explore/ExploreSurfacePresentationRegistry.kt": "23bf7fbcc5f5d92e6d667ff357a286024a6eb827e3987263840650d35225face",
     "androidApp/src/main/kotlin/com/kwabor/android/observability/AndroidExploreFirstUsableViewportReporter.kt": "51fcc46bad4838bcaad51ca8142416952a424cb7d5240a99934d59ab0efbd9cf",
     "androidApp/src/main/kotlin/com/kwabor/android/ui/screens/explore/ExploreViewportPerformanceBinding.kt": "26c6e205392d13d6dbb2be7acabbb41e643bc80a88a31d948086a3aaa37a5b6c",
-    "androidApp/src/main/kotlin/com/kwabor/android/app/ExploreAppRoute.kt": "8e2c9b454ffa67ed3ac13eab09337ff77e927d4b640267ee4835edf23105cc87",
+    "androidApp/src/main/kotlin/com/kwabor/android/app/ExploreAppRoute.kt": "a44d38735d88924a1fbba68095bb50e7af624d891ad7254b2318e7e001a51082",
     "iosApp/Kwabor/Explore/ExploreStore.swift": "1007e58a2f03ae1896b2c8180961cc6de5ba0d87fca97be2a5c35bcd4ef57009",
     "iosApp/Kwabor/Explore/ExploreView.swift": "3df42d02c6ae21d947702c3ce9a3a64989ae52f875f9294700b656b32069f46a",
     IOS_CONTENT_VIEW_PATH: "5c239f666b65de1ff8cecea6b488b3540b806d1765c3a5c1c94fa77c5a4c765b",

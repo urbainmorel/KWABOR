@@ -50,9 +50,27 @@ import com.kwabor.shared.presentation.explore.ExploreUiState
 import com.kwabor.shared.presentation.explore.parseExplorePriceRange
 import com.kwabor.shared.presentation.search.SearchUiState
 
+@Composable
+internal fun ExploreScreenSheets(model: ExploreScreenUiModel, strings: KwaborStrings, actions: ExploreScreenActions) {
+    val state = model.state
+    if (model.showsFilters) {
+        ExploreFiltersSheet(
+            state = state,
+            strings = strings.exploreFilters,
+            onDismiss = actions.onFiltersDismiss,
+            onApply = { filters ->
+                actions.onFiltersDismiss()
+                actions.onFiltersApplied?.invoke(state.selectedTab, filters)
+            },
+        )
+    } else if (state.isCitySelectorOpen) {
+        ExploreCitySelectorSheet(state, strings, actions)
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun ExploreFiltersSheet(
+private fun ExploreFiltersSheet(
     state: ExploreUiState,
     strings: ExploreFilterStrings,
     onDismiss: () -> Unit,
