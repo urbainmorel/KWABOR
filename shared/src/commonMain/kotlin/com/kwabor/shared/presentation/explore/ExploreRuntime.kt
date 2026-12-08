@@ -230,19 +230,13 @@ class ExploreRuntime(
                     ),
                 )
             }
-            is ExploreIntent.ApplyFilters -> if (
-                intent.tab == requested.selectedTab &&
-                intent.filters.appliesTo(intent.tab) &&
-                intent.filters != requested.filters
-            ) {
-                viewerSessionCoordinator.invalidateFeedContext()
-                load(
-                    requested.copy(
-                        filters = intent.filters,
-                        selectedCityId = requested.selectedCityId ?: current.selectedCityId,
-                    ),
-                )
-            }
+            is ExploreIntent.ApplyFilters ->
+                requested
+                    .withFilters(intent.tab, intent.filters, current.selectedCityId)
+                    ?.let { updated ->
+                        viewerSessionCoordinator.invalidateFeedContext()
+                        load(updated)
+                    }
             ExploreIntent.Retry -> {
                 viewerSessionCoordinator.durableInteractions.retry(sourceScope)
                 load(current.toLoadRequest())

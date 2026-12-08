@@ -43,6 +43,15 @@ data class ExploreFilters(
     }
 }
 
+internal fun ExploreLoadRequest.withFilters(
+    tab: ExploreTab,
+    filters: ExploreFilters,
+    currentCityId: String?,
+): ExploreLoadRequest? {
+    if (tab != selectedTab || !filters.appliesTo(tab) || filters == this.filters) return null
+    return copy(filters = filters, selectedCityId = selectedCityId ?: currentCityId)
+}
+
 fun parseExplorePriceRange(minimum: String, maximum: String): ExplorePriceRange? {
     val min = minimum.trim()
     val max = maximum.trim()
