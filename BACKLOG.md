@@ -177,8 +177,8 @@ Feuille de route et gates : [docs/v1-production-delivery.md](docs/v1-production-
     cloisonnés par compte et epoch de session.
   - [x] Bloquer et purger l'outbox avant toute suppression de compte, y compris avant le sélecteur
     d'identité sociale, sans pouvoir cibler un autre compte après une course de session.
-- [ ] PR-SYNC-001 — Faire relire puis fusionner la PR `#59`, validée sur son exact-head `a81ea8f`
-  par le run `31370227545` (16/16 jobs verts).
+- [x] PR-SYNC-001 — PR `#59` fusionnée dans `main` au commit `0f785062`, vérifié par le run
+  post-fusion `31378013483`.
 - [ ] DRAFT-001 — Synchroniser les brouillons avec version optimiste et conservation des deux versions en conflit.
 - [ ] MEDIA-001 — Créer buckets/RLS, uploads temporaires, validation, downsampling, dérivés et Edge Function `media-finalize`.
 
