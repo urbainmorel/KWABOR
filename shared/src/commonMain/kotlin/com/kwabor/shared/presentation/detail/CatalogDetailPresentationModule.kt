@@ -9,6 +9,7 @@ internal val catalogDetailPresentationModule: Module = module {
         CatalogDetailPresenter(
             catalogRepository = get<CatalogRepository>(),
             clockProvider = get(),
+            reviewRepository = get(),
         )
     }
 }

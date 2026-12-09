@@ -325,6 +325,15 @@ private struct CatalogDetailContentView: View {
                     labels: state.model.tags
                 )
                 .detailHorizontalPadding()
+                if let reviews = state.reviews {
+                    CatalogDetailReviewsSection(
+                        reviews: reviews,
+                        strings: store.strings,
+                        selectSort: store.selectReviewSort,
+                        loadPage: store.loadReviewPage
+                    )
+                    .detailHorizontalPadding()
+                }
                 Spacer(minLength: KwaborDesignTokens.Spacing.xxxl)
             }
         }

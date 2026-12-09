@@ -96,6 +96,7 @@ private fun DetailContentBody(
             detailSummaryItems(data, resources)
             detailAttributeItems(data, resources)
             detailLocationItems(data, resources)
+            data.state.reviews?.let { detailReviewItems(it, resources.strings, resources.actions) }
         }
         DetailBottomExternalActionBar(
             model = data.externalActions,

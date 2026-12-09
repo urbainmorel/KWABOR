@@ -1,5 +1,6 @@
 package com.kwabor.shared.app
 
+import com.kwabor.shared.domain.catalog.CatalogReviewSort
 import com.kwabor.shared.domain.i18n.AppLocale
 import com.kwabor.shared.i18n.KwaborStrings
 import com.kwabor.shared.i18n.stringsFor
@@ -35,6 +36,14 @@ class IosCatalogDetailActions internal constructor(
 
     fun toggleDescription() {
         dispatch(CatalogDetailIntent.ToggleDescription)
+    }
+
+    fun selectReviewSort(sort: CatalogReviewSort) {
+        dispatch(CatalogDetailIntent.SelectReviewSort(sort))
+    }
+
+    fun loadReviewPage() {
+        dispatch(CatalogDetailIntent.LoadReviewPage)
     }
 }
 
@@ -170,6 +179,8 @@ class IosCatalogDetailController private constructor(
             CatalogDetailIntent.Retry,
             is CatalogDetailIntent.SelectMedia,
             CatalogDetailIntent.ToggleDescription,
+            is CatalogDetailIntent.SelectReviewSort,
+            CatalogDetailIntent.LoadReviewPage,
             -> currentState
         }
         currentState = updatedState

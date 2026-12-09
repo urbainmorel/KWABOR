@@ -116,7 +116,7 @@ class DataCatalogRepository internal constructor(
     }
 }
 
-private inline fun <T> runDataCall(block: () -> T): DomainResult<T> = try {
+internal inline fun <T> runDataCall(block: () -> T): DomainResult<T> = try {
     DomainResult.Success(block())
 } catch (exception: CatalogDataException) {
     DomainResult.Failure(exception.domainError)
@@ -131,7 +131,7 @@ private fun String.toRequiredListingId(): String {
     return value
 }
 
-private fun String.toRequiredCanonicalListingId(): String = trim().lowercase().also { value ->
+internal fun String.toRequiredCanonicalListingId(): String = trim().lowercase().also { value ->
     if (!value.isValidUuid()) {
         throw CatalogDataException.Validation("error.catalog.listing_id_invalid")
     }

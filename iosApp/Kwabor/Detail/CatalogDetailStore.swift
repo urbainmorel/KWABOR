@@ -50,6 +50,14 @@ final class CatalogDetailStore: ObservableObject {
         controller.actions.toggleDescription()
     }
 
+    func selectReviewSort(_ sort: CatalogReviewSort) {
+        controller.actions.selectReviewSort(sort: sort)
+    }
+
+    func loadReviewPage() {
+        controller.actions.loadReviewPage()
+    }
+
     private func observeController() {
         controller.observe { [weak self] updatedState in
             MainActor.assumeIsolated {
