@@ -432,6 +432,8 @@ Le snapshot courant ci-dessus prévaut pour l'état des branches, des PR et des 
 - SETTINGS-001A sépare désormais Profil et Paramètres sur Android Compose et iOS SwiftUI. Profil
   reste minimal ; Paramètres affiche l'adresse e-mail, la méthode de connexion et une Danger Zone
   réelle regroupant déconnexion et suppression de compte avec confirmation et réauthentification.
+- La section À propos affiche la version de l’application et ouvre les CGU et la politique de
+  confidentialité actives pour l’environnement courant via le contrat déjà utilisé à l’inscription.
 - Les libellés et fallbacks sont partagés en Kotlin. Une fin de session purge les piles Android
   sauvegardées et recrée la pile Profil iOS lorsque l'identité change, afin d'éviter de restaurer
   l'état ou les données d'un compte précédent.
@@ -637,8 +639,8 @@ message a été vérifiée sur le Tecno après mise à jour de l’APK staging e
 - IOS-PRIVACY-001B2 doit encore valider les finalités, la liaison, la rétention et les réglages
   fournisseurs avec le propriétaire, puis rapprocher l'archive exacte du Privacy Report Xcode et
   d'App Store Connect. L'inventaire local IOS-PRIVACY-001B1 ne constitue donc pas une preuve de
-  conformité Store complète. L'URL publique approuvée de politique de confidentialité reste aussi à
-  fournir avant de pouvoir l'exposer dans Paramètres sans inventer de destination.
+  conformité Store complète. La publication exige encore la politique de confidentialité officielle
+  et son URL publique approuvée dans l’environnement de production.
 - SEC-001A, ARCH-004 et STAB-003 sont intégrées dans `main`. SEC-001A ne protège cependant aucun
   environnement persistant tant que la préflight, le déploiement staging et les tests négatifs
   réels ne sont pas exécutés.

@@ -26,6 +26,11 @@ data class SettingsStrings(
     val diagnosticsConsent: String,
     val remoteConfigurationConsent: String,
     val privacyPersistenceError: String,
+    val aboutSectionTitle: String,
+    val versionLabel: String,
+    val termsDocumentTitle: String,
+    val privacyDocumentTitle: String,
+    val legalDocumentOpenFailed: String,
 ) {
     fun accountEmail(rawValue: String?): String = rawValue
         ?.trim()
@@ -66,4 +71,9 @@ internal val frenchSettingsStrings = SettingsStrings(
     remoteConfigurationConsent =
     "Autoriser certains réglages de l'application sans mise à jour (hors vidéo)",
     privacyPersistenceError = "Impossible de terminer ce changement de confidentialité. Réessayez.",
+    aboutSectionTitle = "À propos",
+    versionLabel = "Version",
+    termsDocumentTitle = "Conditions d’utilisation",
+    privacyDocumentTitle = "Politique de confidentialité",
+    legalDocumentOpenFailed = "Impossible d’ouvrir ce document. Réessayez.",
 )

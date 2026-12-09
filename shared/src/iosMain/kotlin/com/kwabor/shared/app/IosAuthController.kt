@@ -1,6 +1,7 @@
 package com.kwabor.shared.app
 
 import com.kwabor.shared.domain.auth.AccountDeletionCredential
+import com.kwabor.shared.domain.auth.LegalDocumentType
 import com.kwabor.shared.domain.auth.PromoterActivationContext
 import com.kwabor.shared.domain.auth.PromoterActivationRequest
 import com.kwabor.shared.domain.auth.PromoterActivationResult
@@ -66,6 +67,9 @@ class IosAuthController internal constructor(
     )
 
     val isConfigured: Boolean get() = presenter != null
+
+    suspend fun activeLegalDocumentUrl(type: LegalDocumentType): String? =
+        presenter?.activeLegalDocumentUrl(type, AppLocale.French)
 
     fun observe(observer: (AuthUiState) -> Unit) {
         this.observer = observer

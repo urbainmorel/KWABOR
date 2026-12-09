@@ -8,6 +8,7 @@ import com.kwabor.shared.domain.auth.AuthSession
 import com.kwabor.shared.domain.auth.AuthSessionPurpose
 import com.kwabor.shared.domain.auth.CompleteOnboardingRequest
 import com.kwabor.shared.domain.auth.LegalDocumentRevision
+import com.kwabor.shared.domain.auth.LegalDocumentType
 import com.kwabor.shared.domain.auth.PromoterActivationContext
 import com.kwabor.shared.domain.auth.PromoterActivationRequest
 import com.kwabor.shared.domain.auth.PromoterActivationResult
@@ -21,10 +22,33 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class AuthPresenterTest {
     private val strings = stringsFor(AppLocale.French)
+
+    @Test
+    fun activeLegalDocumentUrlRequiresOneMatchForTheRequestedTypeAndLocale() = runTest {
+        val terms = LegalDocumentRevision(
+            id = "terms-fr",
+            type = LegalDocumentType.Terms,
+            version = "1",
+            locale = AppLocale.French,
+            url = "https://example.test/terms-fr",
+            effectiveAtEpochMilliseconds = 0,
+        )
+        val privacy = terms.copy(id = "privacy-fr", type = LegalDocumentType.PrivacyPolicy)
+        val duplicatePrivacy = privacy.copy(id = "other-privacy-fr")
+        val englishTerms = terms.copy(id = "terms-en", locale = AppLocale.English)
+        val presenter = AuthPresenter(
+            FakeAuthRepository(legalDocuments = listOf(terms, privacy, duplicatePrivacy, englishTerms)),
+        )
+
+        assertEquals(terms.url, presenter.activeLegalDocumentUrl(LegalDocumentType.Terms, AppLocale.French))
+        assertNull(presenter.activeLegalDocumentUrl(LegalDocumentType.PrivacyPolicy, AppLocale.French))
+        assertNull(presenter.activeLegalDocumentUrl(LegalDocumentType.Terms, AppLocale.Spanish))
+    }
 
     @Test
     fun loadCurrentSession_doesNotAuthenticateIncompleteAccount() = runTest {
@@ -114,6 +138,7 @@ private class FakeAuthRepository(
     private val socialResult: DomainResult<AuthSession> = DomainResult.Success(
         authSession(AccountSetupStatus.Complete),
     ),
+    private val legalDocuments: List<LegalDocumentRevision> = emptyList(),
 ) : AuthRepository {
     override suspend fun getCurrentSession(): DomainResult<AuthSession?> = DomainResult.Success(currentSession)
 
@@ -124,7 +149,7 @@ private class FakeAuthRepository(
     override suspend fun setInitialPassword(password: String): DomainResult<Unit> = DomainResult.Success(Unit)
 
     override suspend fun listActiveLegalDocuments(locale: AppLocale): DomainResult<List<LegalDocumentRevision>> =
-        DomainResult.Success(emptyList())
+        DomainResult.Success(legalDocuments)
 
     override suspend fun completeOnboarding(request: CompleteOnboardingRequest): DomainResult<AuthSession> =
         signInResult
