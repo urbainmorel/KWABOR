@@ -10,6 +10,7 @@ data class CatalogPhotoViewport(
 
     fun update(requestedScale: Float, panX: Float, panY: Float, width: Float, height: Float): CatalogPhotoViewport {
         val nextScale = requestedScale.coerceIn(MIN_SCALE, MAX_SCALE)
+        if (nextScale == MIN_SCALE) return CatalogPhotoViewport()
         val extraFraction = (nextScale - MIN_SCALE) / 2f
         val horizontalLimit = width.coerceAtLeast(0f) * extraFraction
         val verticalLimit = height.coerceAtLeast(0f) * extraFraction

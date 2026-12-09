@@ -1,6 +1,7 @@
 package com.kwabor.android.ui.screens.detail
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,12 +31,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
@@ -83,6 +86,12 @@ internal fun CatalogPhotoViewerDialog(
                     onTransform = { zoom, x, y ->
                         if (selected) viewport = viewport.update(viewport.scale * zoom, x, y, size)
                     },
+                    onDoubleTap = {
+                        if (selected) {
+                            val scale = if (viewport.isZoomed) 1f else 2f
+                            viewport = viewport.update(scale, 0f, 0f, size)
+                        }
+                    },
                 )
             }
             PhotoViewerControls(
@@ -102,12 +111,15 @@ private fun ViewerPhoto(
     mediaUrlPolicy: ListingMediaUrlPolicy,
     viewport: CatalogPhotoViewport,
     onTransform: (zoom: Float, panX: Float, panY: Float) -> Unit,
+    onDoubleTap: () -> Unit,
 ) {
     val gesture = rememberTransformableState { zoom, pan, _ -> onTransform(zoom, pan.x, pan.y) }
+    val doubleTap by rememberUpdatedState(onDoubleTap)
     Box(
         modifier = Modifier
             .fillMaxSize()
             .clipToBounds()
+            .pointerInput(Unit) { detectTapGestures(onDoubleTap = { doubleTap() }) }
             .transformable(state = gesture, canPan = { viewport.isZoomed }),
         contentAlignment = Alignment.Center,
     ) {
@@ -133,15 +145,15 @@ private fun PhotoViewerHeader(strings: CatalogDetailStrings, index: Int, count: 
         modifier = Modifier.fillMaxWidth().padding(horizontal = KwaborSpacing.Lg),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PhotoViewerButton(Icons.Filled.Close, strings.closePhotoViewer, onClick = onClose)
         Text(
             text = strings.photoPositionPattern
                 .replace("{position}", (index + 1).toString())
                 .replace("{total}", count.toString()),
             color = KwaborColors.Surface0,
             style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(start = KwaborSpacing.Sm),
+            modifier = Modifier.weight(1f),
         )
+        PhotoViewerButton(Icons.Filled.Close, strings.closePhotoViewer, onClick = onClose)
     }
 }
 

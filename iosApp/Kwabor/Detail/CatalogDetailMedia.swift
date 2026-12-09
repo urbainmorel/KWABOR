@@ -231,12 +231,12 @@ struct CatalogPhotoViewer: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: KwaborDesignTokens.Spacing.sm) {
-                CatalogPhotoViewerButton(icon: "xmark", label: strings.closePhotoViewer, action: close)
-                    .accessibilityFocused($closeFocused)
                 Text(positionLabel)
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
+                CatalogPhotoViewerButton(icon: "xmark", label: strings.closePhotoViewer, action: close)
+                    .accessibilityFocused($closeFocused)
             }
             .padding(.horizontal, KwaborDesignTokens.Spacing.lg)
 
@@ -253,6 +253,9 @@ struct CatalogPhotoViewer: View {
                         .clipped()
                         .contentShape(Rectangle())
                         .gesture(photoGesture(within: proxy.size))
+                        .simultaneousGesture(TapGesture(count: 2).onEnded { _ in
+                            zoom(to: viewport.isZoomed ? 1 : 2)
+                        })
                         .onChange(of: proxy.size, initial: true) { _, size in
                             imageSize = size
                             viewport = transform(CatalogPhotoGesture(), within: size)
@@ -346,8 +349,12 @@ struct CatalogPhotoViewer: View {
     }
 
     private func zoom(by amount: Float) {
+        zoom(to: viewport.scale + amount)
+    }
+
+    private func zoom(to scale: Float) {
         viewport = viewport.update(
-            requestedScale: viewport.scale + amount,
+            requestedScale: scale,
             panX: 0,
             panY: 0,
             width: Float(imageSize.width),
