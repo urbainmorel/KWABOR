@@ -204,6 +204,7 @@ private struct CatalogDetailContentView: View {
     let sheetHeight: CGFloat
     let onOpenExternal: @MainActor (CatalogDetailExternalURLTarget) -> Void
     let onContactRequested: @MainActor (CatalogDetailContactUiModel) -> Void
+    @State private var photoViewerOpen = false
 
     private var visibleMedia: [VisibleCatalogDetailMedia] {
         visibleCatalogDetailMedia(state.model.media)
@@ -236,7 +237,8 @@ private struct CatalogDetailContentView: View {
                     selectedMedia: selectedMedia,
                     strings: store.strings.detail,
                     height: CatalogDetailLayoutPolicy.heroHeight(forSheetHeight: sheetHeight),
-                    onDismiss: store.dismiss
+                    onDismiss: store.dismiss,
+                    onOpenPhotoViewer: { photoViewerOpen = true }
                 )
                 .overlay(alignment: .topTrailing) {
                     if let event = state.model.content as? CatalogDetailContentUiModelEvent,
@@ -327,6 +329,15 @@ private struct CatalogDetailContentView: View {
             }
         }
         .background(KwaborDesignTokens.ColorToken.surface0)
+        .fullScreenCover(isPresented: $photoViewerOpen) {
+            let media = visibleMedia
+            if let index = media.firstIndex(where: { $0.sourceIndex == selectedSourceIndex }) {
+                CatalogPhotoViewer(media: media, selectedIndex: index, strings: store.strings.detail) { sourceIndex in
+                    photoViewerOpen = false
+                    store.selectMedia(sourceIndex: sourceIndex)
+                }
+            }
+        }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if let primaryAction {
                 CatalogDetailPrimaryActionBar(

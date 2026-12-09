@@ -279,6 +279,8 @@ Feuille de route et gates : [docs/v1-production-delivery.md](docs/v1-production-
   - [x] PR-DETAIL-IOS-001 — Tête de la PR `#47` intégrée dans `main` via `#50` après le run exact-head
     `30780564021` vert ; PR source fermée avec commentaire de supersession et preuve VoiceOver sur
     appareil toujours requise pour la release.
+  - [ ] Qualifier la galerie des photos officielles en plein écran sur Android et iOS, avec balayage,
+    commandes accessibles de navigation, zoom et retour à la photo consultée.
 - [ ] REVIEWS-001 — Ajouter avis paginés, création/édition, photos, likes et réponse Promoteur.
 - [ ] ACTIONS-001 — Ajouter partage, itinéraire, contact, signalement, guide et claim.
   - [x] ACTIONS-001A — Livrer les actions externes réellement disponibles sur Android/iOS : itinéraire,

@@ -272,14 +272,16 @@ private actor ExploreImageDownloadLimiter {
 struct ExploreRemoteImage: View {
     let rawURL: String?
     let accessibilityLabel: String?
+    let contentMode: ContentMode
 
     @Environment(\.displayScale) private var displayScale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var image: UIImage?
 
-    init(rawURL: String?, accessibilityLabel: String? = nil) {
+    init(rawURL: String?, accessibilityLabel: String? = nil, contentMode: ContentMode = .fill) {
         self.rawURL = rawURL
         self.accessibilityLabel = accessibilityLabel
+        self.contentMode = contentMode
     }
 
     var body: some View {
@@ -293,7 +295,7 @@ struct ExploreRemoteImage: View {
                 if let image {
                     Image(uiImage: image)
                         .resizable()
-                        .scaledToFill()
+                        .aspectRatio(contentMode: contentMode)
                         .transition(reduceMotion ? .identity : .opacity)
                 } else {
                     Image(systemName: "photo")

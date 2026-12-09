@@ -13,6 +13,7 @@ internal fun ListingCoverImage(
     mediaUrlPolicy: ListingMediaUrlPolicy,
     modifier: Modifier,
     contentDescription: String? = null,
+    contentScale: ContentScale = ContentScale.Crop,
 ) {
     val safeImageUrl = remember(imageUrl, mediaUrlPolicy) {
         mediaUrlPolicy.safeUrlOrNull(imageUrl)
@@ -21,6 +22,6 @@ internal fun ListingCoverImage(
         model = safeImageUrl,
         contentDescription = contentDescription,
         modifier = modifier,
-        contentScale = ContentScale.Crop,
+        contentScale = contentScale,
     )
 }
