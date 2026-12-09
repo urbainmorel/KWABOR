@@ -71,11 +71,8 @@ private data class CatalogReviewDto(
 
 private fun List<CatalogReviewDto>.toReviewPage(): CatalogReviewPage {
     val more = firstOrNull()?.hasMore == true
-    if (size > REVIEW_PAGE_SIZE ||
-        (more && size != REVIEW_PAGE_SIZE) ||
-        distinctBy(CatalogReviewDto::id).size != size ||
-        any { !it.id.isValidUuid() || it.rating !in 1..5 || it.text.isBlank() || it.hasMore != more }
-    ) {
+    val validPageSize = if (more) size == REVIEW_PAGE_SIZE else size <= REVIEW_PAGE_SIZE
+    if (!validPageSize || distinctBy(CatalogReviewDto::id).size != size || any { !it.isValidReview(more) }) {
         throw CatalogDataException.Unexpected()
     }
     return CatalogReviewPage(
@@ -84,5 +81,9 @@ private fun List<CatalogReviewDto>.toReviewPage(): CatalogReviewPage {
     )
 }
 
+private fun CatalogReviewDto.isValidReview(pageHasMore: Boolean): Boolean =
+    id.isValidUuid() && rating in 1..MAX_REVIEW_RATING && text.isNotBlank() && hasMore == pageHasMore
+
 private const val REVIEW_PAGE_SIZE = 3
+private const val MAX_REVIEW_RATING = 5
 private const val MISSING_RPC_SCHEMA_CODE = "PGRST202"

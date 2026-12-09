@@ -153,7 +153,8 @@ class CatalogDetailRuntime(
     private fun startReviewPage(newSort: CatalogReviewSort? = null) {
         val content = mutableState.value as? CatalogDetailUiState.Content ?: return
         val current = content.reviews ?: return
-        if (newSort == null && (current.isLoading || (!current.hasMore && !current.hasFailed))) return
+        val canLoadPage = !current.isLoading && (current.hasMore || current.hasFailed)
+        if (newSort == null && !canLoadPage) return
         reviewJob?.cancel()
         val loading = (newSort?.let { CatalogReviewSectionUiState(sort = it) } ?: current).copy(
             status = CatalogReviewLoadStatus.Loading,
