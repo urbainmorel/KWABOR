@@ -188,7 +188,7 @@ internal fun List<ListingSummaryDto>.toSummaryPage(limit: Int): ListingSummaryPa
     return ListingSummaryPageDto(items = items, nextCursor = nextCursor)
 }
 
-private suspend fun <T> runPostgrest(block: suspend () -> T): T = try {
+internal suspend fun <T> runPostgrest(block: suspend () -> T): T = try {
     block()
 } catch (exception: PostgrestRestException) {
     throw exception.toCatalogDataException()

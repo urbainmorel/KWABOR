@@ -52,4 +52,6 @@ internal val CatalogDetailViewModel.sheetActions: CatalogDetailSheetActions
         onRetry = { onIntent(CatalogDetailIntent.Retry) },
         onMediaSelected = { index -> onIntent(CatalogDetailIntent.SelectMedia(index)) },
         onDescriptionToggle = { onIntent(CatalogDetailIntent.ToggleDescription) },
+        onReviewSortSelected = { sort -> onIntent(CatalogDetailIntent.SelectReviewSort(sort)) },
+        onLoadReviewPage = { onIntent(CatalogDetailIntent.LoadReviewPage) },
     )

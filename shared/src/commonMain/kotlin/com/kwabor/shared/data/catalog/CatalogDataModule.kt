@@ -4,6 +4,7 @@ import com.kwabor.shared.data.config.KwaborEnvironment
 import com.kwabor.shared.data.config.KwaborEnvironmentTier
 import com.kwabor.shared.data.local.KwaborDatabase
 import com.kwabor.shared.domain.catalog.CatalogRepository
+import com.kwabor.shared.domain.catalog.CatalogReviewRepository
 import com.kwabor.shared.domain.interaction.AccountScopedListingLikeRepository
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
@@ -44,4 +45,5 @@ internal fun catalogDataModule(hasAuthentication: Boolean): Module = module {
     }
     single<CatalogRepository> { get<DataCatalogRepository>() }
     single<AccountScopedListingLikeRepository> { get<DataCatalogRepository>() }
+    single<CatalogReviewRepository> { SupabaseCatalogReviewRepository(get<SupabaseClient>().postgrest) }
 }

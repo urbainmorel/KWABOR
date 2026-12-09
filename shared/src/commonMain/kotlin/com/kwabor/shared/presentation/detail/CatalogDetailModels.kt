@@ -1,5 +1,8 @@
 package com.kwabor.shared.presentation.detail
 
+import com.kwabor.shared.domain.catalog.CatalogReview
+import com.kwabor.shared.domain.catalog.CatalogReviewCursor
+import com.kwabor.shared.domain.catalog.CatalogReviewSort
 import com.kwabor.shared.domain.money.MoneyXof
 
 sealed interface CatalogDetailIntent {
@@ -12,6 +15,10 @@ sealed interface CatalogDetailIntent {
     data class SelectMedia(val index: Int) : CatalogDetailIntent
 
     data object ToggleDescription : CatalogDetailIntent
+
+    data class SelectReviewSort(val sort: CatalogReviewSort) : CatalogDetailIntent
+
+    data object LoadReviewPage : CatalogDetailIntent
 }
 
 sealed interface CatalogDetailUiState {
@@ -23,6 +30,7 @@ sealed interface CatalogDetailUiState {
         val model: CatalogDetailUiModel,
         val selectedMediaIndex: Int,
         val isDescriptionExpanded: Boolean = false,
+        val reviews: CatalogReviewSectionUiState? = null,
     ) : CatalogDetailUiState
 
     data class NotFound(
@@ -39,6 +47,23 @@ sealed interface CatalogDetailUiState {
         val listingId: String,
         val message: String,
     ) : CatalogDetailUiState
+}
+
+enum class CatalogReviewLoadStatus {
+    Ready,
+    Loading,
+    Failed,
+}
+
+data class CatalogReviewSectionUiState(
+    val sort: CatalogReviewSort = CatalogReviewSort.Recent,
+    val items: List<CatalogReview> = emptyList(),
+    val cursor: CatalogReviewCursor? = null,
+    val status: CatalogReviewLoadStatus = CatalogReviewLoadStatus.Ready,
+) {
+    val isLoading: Boolean get() = status == CatalogReviewLoadStatus.Loading
+    val hasFailed: Boolean get() = status == CatalogReviewLoadStatus.Failed
+    val hasMore: Boolean get() = cursor != null
 }
 
 data class CatalogDetailUiModel(

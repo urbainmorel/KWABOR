@@ -1,6 +1,12 @@
 package com.kwabor.shared.presentation.detail
 
+import com.kwabor.shared.domain.catalog.CATALOG_REVIEW_ENDPOINT_UNAVAILABLE_ERROR_KEY
 import com.kwabor.shared.domain.catalog.CatalogDetail
+import com.kwabor.shared.domain.catalog.CatalogReview
+import com.kwabor.shared.domain.catalog.CatalogReviewPage
+import com.kwabor.shared.domain.catalog.CatalogReviewQuery
+import com.kwabor.shared.domain.catalog.CatalogReviewSort
+import com.kwabor.shared.domain.core.DomainResult
 import com.kwabor.shared.i18n.KwaborStrings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -32,6 +38,7 @@ class CatalogDetailRuntime(
 
     private var loadJob: Job? = null
     private var temporalJob: Job? = null
+    private var reviewJob: Job? = null
     private var sourceDetail: CatalogDetail? = null
     private var generation = 0L
 
@@ -59,6 +66,11 @@ class CatalogDetailRuntime(
             CatalogDetailIntent.Close -> dismiss()
             is CatalogDetailIntent.SelectMedia -> selectMedia(intent.index)
             CatalogDetailIntent.ToggleDescription -> toggleDescription()
+            is CatalogDetailIntent.SelectReviewSort -> lifecycleMutex.withLock {
+                val content = mutableState.value as? CatalogDetailUiState.Content
+                if (content?.reviews?.sort != intent.sort) startReviewPage(intent.sort)
+            }
+            CatalogDetailIntent.LoadReviewPage -> lifecycleMutex.withLock { startReviewPage() }
         }
     }
 
@@ -67,6 +79,8 @@ class CatalogDetailRuntime(
             loadJob?.cancel()
             temporalJob?.cancel()
             temporalJob = null
+            reviewJob?.cancel()
+            reviewJob = null
             val nextGeneration = ++generation
             sourceDetail = null
             mutableState.value = CatalogDetailUiState.Loading(listingId)
@@ -81,6 +95,7 @@ class CatalogDetailRuntime(
                     loadJob = null
                     if (presentation.source != null) {
                         startTemporalRefresh()
+                        startReviewPage(CatalogReviewSort.Recent)
                     }
                 }
             }
@@ -111,6 +126,8 @@ class CatalogDetailRuntime(
             loadJob = null
             temporalJob?.cancel()
             temporalJob = null
+            reviewJob?.cancel()
+            reviewJob = null
             sourceDetail = null
             mutableState.value = CatalogDetailUiState.Closed
         }
@@ -133,6 +150,28 @@ class CatalogDetailRuntime(
         }
     }
 
+    private fun startReviewPage(newSort: CatalogReviewSort? = null) {
+        val content = mutableState.value as? CatalogDetailUiState.Content ?: return
+        val current = content.reviews ?: return
+        val canLoadPage = !current.isLoading && (current.hasMore || current.hasFailed)
+        if (newSort == null && !canLoadPage) return
+        reviewJob?.cancel()
+        val loading = (newSort?.let { CatalogReviewSectionUiState(sort = it) } ?: current).copy(
+            status = CatalogReviewLoadStatus.Loading,
+        )
+        mutableState.value = content.copy(reviews = loading)
+        val query = CatalogReviewQuery(content.model.id, loading.sort, loading.cursor)
+        reviewJob = runtimeScope.launch {
+            val result = presenter.loadReviews(query)
+            lifecycleMutex.withLock {
+                if (reviewJob != coroutineContext[Job]) return@withLock
+                val latest = mutableState.value as? CatalogDetailUiState.Content ?: return@withLock
+                mutableState.value = latest.copy(reviews = loading.withPage(result))
+                reviewJob = null
+            }
+        }
+    }
+
     private suspend fun refreshTemporalState() {
         lifecycleMutex.withLock {
             val source = sourceDetail ?: return@withLock
@@ -149,6 +188,21 @@ class CatalogDetailRuntime(
                 refreshTemporalState()
             }
         }
+    }
+}
+
+private fun CatalogReviewSectionUiState.withPage(
+    result: DomainResult<CatalogReviewPage>,
+): CatalogReviewSectionUiState? = when (result) {
+    is DomainResult.Success -> copy(
+        items = (items + result.value.reviews).distinctBy(CatalogReview::id),
+        cursor = result.value.nextCursor?.takeUnless { it == cursor },
+        status = CatalogReviewLoadStatus.Ready,
+    )
+    is DomainResult.Failure -> if (result.error.messageKey == CATALOG_REVIEW_ENDPOINT_UNAVAILABLE_ERROR_KEY) {
+        null
+    } else {
+        copy(status = CatalogReviewLoadStatus.Failed)
     }
 }
 

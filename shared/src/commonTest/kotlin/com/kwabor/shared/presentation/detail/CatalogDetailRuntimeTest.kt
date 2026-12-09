@@ -1,5 +1,11 @@
 package com.kwabor.shared.presentation.detail
 
+import com.kwabor.shared.domain.catalog.CATALOG_REVIEW_ENDPOINT_UNAVAILABLE_ERROR_KEY
+import com.kwabor.shared.domain.catalog.CatalogReview
+import com.kwabor.shared.domain.catalog.CatalogReviewCursor
+import com.kwabor.shared.domain.catalog.CatalogReviewPage
+import com.kwabor.shared.domain.catalog.CatalogReviewRepository
+import com.kwabor.shared.domain.catalog.CatalogReviewSort
 import com.kwabor.shared.domain.core.ClockProvider
 import com.kwabor.shared.domain.core.DomainError
 import com.kwabor.shared.domain.core.DomainResult
@@ -20,6 +26,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
@@ -201,12 +209,95 @@ class CatalogDetailRuntimeTest {
         runtime.close()
     }
 
+    @Test
+    fun retryingNextReviewPageKeepsThePublishedReviewsInView() = runTest {
+        val first = CatalogReview("first", 4, "Un premier avis", "Afi", Instant.parse("2026-12-09T12:00:00Z"))
+        val second = first.copy(id = "second", text = "Un autre avis")
+        val cursor = CatalogReviewCursor(first.id, first.createdAt, first.rating)
+        var failedOnce = false
+        val repo = CatalogReviewRepository { query ->
+            when {
+                query.cursor == null -> DomainResult.Success(CatalogReviewPage(listOf(first), cursor))
+                !failedOnce -> {
+                    failedOnce = true
+                    DomainResult.Failure(DomainError.NetworkUnavailable())
+                }
+                else -> DomainResult.Success(CatalogReviewPage(listOf(second), null))
+            }
+        }
+        val runtime = runtime(
+            FakeDetailCatalogQueryRepository { id -> DomainResult.Success(catalogDetailFixture(id = id)) },
+            reviewRepository = repo,
+        )
+
+        runtime.dispatch(CatalogDetailIntent.Open("reviews"))
+        advanceUntilIdle()
+        runtime.dispatch(CatalogDetailIntent.LoadReviewPage)
+        advanceUntilIdle()
+        val failed = assertNotNull(assertIs<CatalogDetailUiState.Content>(runtime.state.value).reviews)
+        assertEquals(listOf(first), failed.items)
+        assertTrue(failed.hasFailed)
+        runtime.dispatch(CatalogDetailIntent.LoadReviewPage)
+        advanceUntilIdle()
+        val loaded = assertNotNull(assertIs<CatalogDetailUiState.Content>(runtime.state.value).reviews)
+        assertEquals(listOf(first, second), loaded.items)
+        assertFalse(loaded.hasMore)
+        runtime.close()
+    }
+
+    @Test
+    fun aSlowerReviewResponseCannotReplaceTheNewSort() = runTest {
+        val recentResponse = CompletableDeferred<CatalogReviewPage>()
+        val highest = CatalogReview("highest", 5, "Très bien", "Afi", Instant.parse("2026-12-08T12:00:00Z"))
+        val runtime = runtime(
+            FakeDetailCatalogQueryRepository { id -> DomainResult.Success(catalogDetailFixture(id = id)) },
+            reviewRepository = CatalogReviewRepository { query ->
+                DomainResult.Success(
+                    if (query.sort == CatalogReviewSort.Recent) {
+                        withContext(NonCancellable) { recentResponse.await() }
+                    } else {
+                        CatalogReviewPage(listOf(highest), null)
+                    },
+                )
+            },
+        )
+
+        runtime.dispatch(CatalogDetailIntent.Open("reviews"))
+        runCurrent()
+        runtime.dispatch(CatalogDetailIntent.SelectReviewSort(CatalogReviewSort.HighestRated))
+        runCurrent()
+        recentResponse.complete(CatalogReviewPage(emptyList(), null))
+        advanceUntilIdle()
+        val loaded = assertNotNull(assertIs<CatalogDetailUiState.Content>(runtime.state.value).reviews)
+        assertEquals(CatalogReviewSort.HighestRated, loaded.sort)
+        assertEquals(listOf(highest), loaded.items)
+        runtime.close()
+    }
+
+    @Test
+    fun aCatalogWithoutTheReviewEndpointStillShowsTheListing() = runTest {
+        val runtime = runtime(
+            FakeDetailCatalogQueryRepository { id -> DomainResult.Success(catalogDetailFixture(id = id)) },
+            reviewRepository = CatalogReviewRepository {
+                DomainResult.Failure(DomainError.NotFound(CATALOG_REVIEW_ENDPOINT_UNAVAILABLE_ERROR_KEY))
+            },
+        )
+
+        runtime.dispatch(CatalogDetailIntent.Open("pre-reviews-listing"))
+        advanceUntilIdle()
+        val content = assertIs<CatalogDetailUiState.Content>(runtime.state.value)
+        assertEquals("pre-reviews-listing", content.model.id)
+        assertNull(content.reviews)
+        runtime.close()
+    }
+
     private fun TestScope.runtime(
         repository: FakeDetailCatalogQueryRepository,
         clock: ClockProvider = FixedDetailClock(DETAIL_TEST_NOW),
         temporalTicks: Flow<Unit> = emptyFlow(),
+        reviewRepository: CatalogReviewRepository? = null,
     ): CatalogDetailRuntime = CatalogDetailRuntime(
-        presenter = CatalogDetailPresenter(repository, clock),
+        presenter = CatalogDetailPresenter(repository, clock, reviewRepository),
         strings = strings,
         coroutineScope = this,
         temporalTicks = temporalTicks,

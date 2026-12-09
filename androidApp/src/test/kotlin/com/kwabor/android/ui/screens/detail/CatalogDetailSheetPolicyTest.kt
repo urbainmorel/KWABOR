@@ -103,7 +103,14 @@ class CatalogDetailSheetPolicyTest {
             .toSet()
 
         assertEquals(
-            setOf("onDismiss", "onRetry", "onMediaSelected", "onDescriptionToggle"),
+            setOf(
+                "onDismiss",
+                "onRetry",
+                "onMediaSelected",
+                "onDescriptionToggle",
+                "onReviewSortSelected",
+                "onLoadReviewPage",
+            ),
             instanceFields,
         )
     }

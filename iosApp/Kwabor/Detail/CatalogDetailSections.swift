@@ -247,6 +247,58 @@ struct CatalogDetailLabelsSection: View {
     }
 }
 
+struct CatalogDetailReviewsSection: View {
+    let reviews: CatalogReviewSectionUiState
+    let strings: KwaborStrings
+    let selectSort: (CatalogReviewSort) -> Void
+    let loadPage: () -> Void
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        CatalogDetailSection(title: strings.detail.reviewSectionTitle) {
+            if dynamicTypeSize.isAccessibilitySize {
+                sortPicker.pickerStyle(.menu)
+            } else {
+                sortPicker.pickerStyle(.segmented)
+            }
+            LazyVStack(alignment: .leading, spacing: KwaborDesignTokens.Spacing.md) {
+                ForEach(reviews.items, id: \.id) { review in
+                    VStack(alignment: .leading, spacing: KwaborDesignTokens.Spacing.xs) {
+                        Text(review.authorName ?? strings.detail.reviewAnonymousAuthor)
+                            .font(.subheadline.weight(.semibold))
+                        Text("\(review.rating) \(strings.detail.ratingOutOfFive)")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Text(review.text)
+                            .font(.subheadline)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            if reviews.isLoading {
+                ProgressView()
+            } else if reviews.hasFailed {
+                Text(strings.detail.reviewLoadFailed)
+                Button(strings.retry, action: loadPage)
+                    .buttonStyle(.bordered)
+            } else if reviews.hasMore {
+                Button(strings.detail.reviewShowMore, action: loadPage)
+                    .buttonStyle(.bordered)
+            } else if reviews.items.isEmpty {
+                Text(strings.detail.reviewEmpty)
+            }
+        }
+    }
+
+    private var sortPicker: some View {
+        Picker(strings.detail.reviewSectionTitle, selection: Binding(get: { reviews.sort }, set: selectSort)) {
+            Text(strings.detail.reviewRecent).tag(CatalogReviewSort.recent)
+            Text(strings.detail.reviewHighestRated).tag(CatalogReviewSort.highestrated)
+        }
+    }
+}
+
 struct CatalogDetailSection<Content: View>: View {
     let title: String
     let content: Content
