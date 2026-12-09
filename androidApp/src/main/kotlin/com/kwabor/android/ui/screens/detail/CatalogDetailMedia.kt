@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -59,6 +60,7 @@ internal fun DetailHero(
     media: CatalogDetailMediaUiModel?,
     resources: CatalogDetailContentResources,
     modifier: Modifier,
+    onOpenPhotoViewer: () -> Unit,
 ) {
     Box(
         modifier = modifier
@@ -68,11 +70,20 @@ internal fun DetailHero(
     ) {
         DetailHeroImage(media = media, mediaUrlPolicy = resources.mediaUrlPolicy)
         DetailHeroScrim()
-        DetailHeroClose(
-            label = resources.strings.detail.close,
-            onDismiss = resources.actions.onDismiss,
-            modifier = Modifier.align(Alignment.TopStart),
-        )
+        Row(modifier = Modifier.align(Alignment.TopStart)) {
+            DetailHeroClose(
+                label = resources.strings.detail.close,
+                onDismiss = resources.actions.onDismiss,
+                modifier = Modifier,
+            )
+            if (media != null) {
+                DetailHeroPhotoButton(
+                    label = resources.strings.detail.openPhotoViewer,
+                    onClick = onOpenPhotoViewer,
+                    modifier = Modifier.semantics { traversalIndex = HERO_PHOTO_BUTTON_TRAVERSAL_INDEX },
+                )
+            }
+        }
         if ((model.content as? CatalogDetailContentUiModel.Event)?.isEnded == true) {
             DetailHeroEventEndedRibbon(
                 label = resources.strings.detail.eventEnded,
@@ -84,6 +95,19 @@ internal fun DetailHero(
             verifiedLabel = resources.strings.detail.verified,
             modifier = Modifier.align(Alignment.BottomStart),
         )
+    }
+}
+
+@Composable
+private fun DetailHeroPhotoButton(label: String, onClick: () -> Unit, modifier: Modifier) {
+    Surface(
+        modifier = modifier.padding(KwaborSpacing.Lg),
+        shape = CircleShape,
+        color = KwaborColors.Ink950.copy(alpha = KwaborAlpha.SCRIM_HIGH),
+    ) {
+        IconButton(onClick = onClick, modifier = Modifier.size(KwaborSizing.MinimumAccessibleTouchTarget)) {
+            Icon(Icons.Filled.Fullscreen, contentDescription = label, tint = KwaborColors.Surface0)
+        }
     }
 }
 
@@ -286,6 +310,7 @@ private fun selectedGalleryBorder(selected: Boolean): Modifier = if (selected) {
 }
 
 private const val HERO_CLOSE_TRAVERSAL_INDEX = 0f
+private const val HERO_PHOTO_BUTTON_TRAVERSAL_INDEX = 0.5f
 private const val HERO_TITLE_TRAVERSAL_INDEX = 1f
 private const val HERO_EVENT_ENDED_TRAVERSAL_INDEX = 1.5f
 private const val HERO_IMAGE_TRAVERSAL_INDEX = 2f

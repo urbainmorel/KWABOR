@@ -12,6 +12,11 @@ Ce document transforme le périmètre V1 du `PRD.md` en séquence de livraison t
 L'exécution détaillée de ce profil, ses gates et sa stratégie de tests proportionnée sont définies
 dans le [plan V1 bêta fermée](closed-beta-delivery-plan.md).
 
+Depuis le 9 décembre 2026, le développement et la validation en CI des fonctionnalités Android et
+iOS se poursuivent pendant le report de la distribution. L’iPhone physique, les comptes développeur
+et la signature relèvent de la qualification des builds destinés aux testeurs. Les contrôles de
+code, les tests et les compilations en simulateur accompagnent chaque lot fonctionnel.
+
 ## En un coup d'œil
 
 | Élément | Décision |
