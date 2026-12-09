@@ -38,6 +38,7 @@ class IosKwaborCompositionRoot(
     val bridge = KwaborSharedBridge(
         hasCatalogConfiguration = sharedRoot != null,
         rootNavigationProfile = rootNavigationProfileForEnvironmentName(environmentName),
+        authPresenter = sharedRoot?.authPresenter,
     )
     val exploreController = IosExploreController(
         presenter = sharedRoot?.explorePresenter,

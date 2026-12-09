@@ -451,6 +451,7 @@ private struct RootDestinationContent: View {
                     authenticationMethodName: displayedAuthenticationMethodName,
                     accountIdentity: accountSessionIdentity,
                     profileDetailsPresenter: profileDetailsPresenter,
+                    authPresenter: bridge.authPresenter,
                     observabilityConsent: observabilityConsent,
                     observabilityConsentErrorMessage: observabilityConsentErrorMessage,
                     accountSecurityController: accountSecurityController,
@@ -548,6 +549,7 @@ private struct AccountSettingsView: View {
     let authenticationMethodName: String
     let accountIdentity: String?
     let profileDetailsPresenter: ProfileDetailsPresenter?
+    let authPresenter: AuthPresenter?
     let observabilityConsent: ObservabilityConsent
     let observabilityConsentErrorMessage: String?
     let accountSecurityController: IosAuthController?
@@ -584,7 +586,7 @@ private struct AccountSettingsView: View {
                     errorMessage: observabilityConsentErrorMessage,
                     onConsentChanged: onObservabilityConsentChanged
                 )
-                SettingsAboutSection(strings: settingsStrings, controller: accountSecurityController)
+                SettingsAboutSection(strings: settingsStrings, authPresenter: authPresenter)
                 AccountDangerZoneSection(
                     controller: accountSecurityController,
                     strings: onboardingStrings,
@@ -612,7 +614,7 @@ private struct AccountSettingsView: View {
 
 private struct SettingsAboutSection: View {
     let strings: SettingsStrings
-    let controller: IosAuthController?
+    let authPresenter: AuthPresenter?
 
     @Environment(\.openURL) private var openURL
     @State private var requestedDocument: LegalDocumentType?
@@ -646,7 +648,7 @@ private struct SettingsAboutSection: View {
     private func openRequestedDocument() async {
         guard let type = requestedDocument else { return }
         openFailed = false
-        let rawURL = try? await controller?.activeLegalDocumentUrl(type: type)
+        let rawURL = try? await authPresenter?.activeLegalDocumentUrl(type: type, locale: .french)
         guard !Task.isCancelled else { return }
         guard let url = legalDocumentURL(rawURL) else {
             openFailed = true
