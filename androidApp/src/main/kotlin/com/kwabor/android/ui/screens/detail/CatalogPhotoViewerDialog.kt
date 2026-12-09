@@ -83,14 +83,8 @@ internal fun CatalogPhotoViewerDialog(
                     item = media[page],
                     mediaUrlPolicy = mediaUrlPolicy,
                     viewport = if (selected) viewport else CatalogPhotoViewport(),
-                    onTransform = { zoom, x, y ->
-                        if (selected) viewport = viewport.update(viewport.scale * zoom, x, y, size)
-                    },
-                    onDoubleTap = {
-                        if (selected) {
-                            val scale = if (viewport.isZoomed) 1f else 2f
-                            viewport = viewport.update(scale, 0f, 0f, size)
-                        }
+                    onChange = { scale, x, y ->
+                        if (selected) viewport = viewport.update(scale, x, y, size)
                     },
                 )
             }
@@ -110,11 +104,12 @@ private fun ViewerPhoto(
     item: VisibleCatalogDetailMedia,
     mediaUrlPolicy: ListingMediaUrlPolicy,
     viewport: CatalogPhotoViewport,
-    onTransform: (zoom: Float, panX: Float, panY: Float) -> Unit,
-    onDoubleTap: () -> Unit,
+    onChange: (scale: Float, panX: Float, panY: Float) -> Unit,
 ) {
-    val gesture = rememberTransformableState { zoom, pan, _ -> onTransform(zoom, pan.x, pan.y) }
-    val doubleTap by rememberUpdatedState(onDoubleTap)
+    val gesture = rememberTransformableState { zoom, pan, _ -> onChange(viewport.scale * zoom, pan.x, pan.y) }
+    val doubleTap by rememberUpdatedState {
+        onChange(if (viewport.isZoomed) 1f else 2f, 0f, 0f)
+    }
     Box(
         modifier = Modifier
             .fillMaxSize()
