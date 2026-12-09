@@ -386,6 +386,8 @@ Le snapshot courant ci-dessus prévaut pour l'état des branches, des PR et des 
   utilisent les mêmes bornes de zoom et les protections de chargement déjà en place.
 - Le contrat de lecture des avis publiés applique le prénom du profil puis le pseudonyme
   selon l’ADR-0042. La qualification SQL et le raccord des écrans natifs font partie de REVIEWS-001.
+- Le contrat de rédaction associe un avis à son auteur et à une fiche publiée. L’auteur retrouve
+  sa révision et toute modification du contenu remet l’avis en attente de modération.
 - La porte locale DETAIL-IOS-001 passe `check`, Spotless, Detekt, lint, pureté du domaine, schémas Room, compilations Kotlin/Native iOS et Android, avec 330 tests shared et 156 tests Android sans échec. Trois revues indépendantes ne relèvent plus aucun P0/P1/P2.
 - La PR brouillon DETAIL-IOS-001 `#47` est publiée au-dessus de DETAIL-001B `#46`. Son run exact-head `30780564021` est entièrement vert : qualité Gradle et Supabase, preuves Android API 30/31/36, tests Swift, runtime iOS, XCFrameworks et configurations Xcode simulateur Debug/Staging/Release.
 - ACTIONS-001A livre sur Android et iOS les actions externes réellement disponibles dans le détail :
