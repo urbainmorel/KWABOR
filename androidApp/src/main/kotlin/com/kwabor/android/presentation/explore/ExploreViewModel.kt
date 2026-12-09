@@ -6,6 +6,7 @@ import com.kwabor.android.auth.ApproximateLocationService
 import com.kwabor.shared.domain.observability.AnalyticsEvent
 import com.kwabor.shared.i18n.KwaborStrings
 import com.kwabor.shared.presentation.explore.ExploreChip
+import com.kwabor.shared.presentation.explore.ExploreFilters
 import com.kwabor.shared.presentation.explore.ExploreInteractionKind
 import com.kwabor.shared.presentation.explore.ExplorePresenter
 import com.kwabor.shared.presentation.explore.ExploreRuntime
@@ -34,6 +35,8 @@ internal sealed interface ExploreIntent {
     data class SelectTab(val tab: ExploreTab) : Feed
 
     data class SelectChip(val chip: ExploreChip) : Feed
+
+    data class ApplyFilters(val tab: ExploreTab, val filters: ExploreFilters) : Feed
 
     data object Retry : Feed
 
@@ -218,6 +221,7 @@ internal class ExploreViewModel(
 private fun ExploreIntent.Feed.toSharedIntent(): SharedExploreIntent.Feed = when (this) {
     is ExploreIntent.SelectTab -> SharedExploreIntent.SelectTab(tab)
     is ExploreIntent.SelectChip -> SharedExploreIntent.SelectChip(chip.id)
+    is ExploreIntent.ApplyFilters -> SharedExploreIntent.ApplyFilters(tab, filters)
     ExploreIntent.Retry -> SharedExploreIntent.Retry
     ExploreIntent.Refresh -> SharedExploreIntent.Refresh
     ExploreIntent.LoadNext -> SharedExploreIntent.LoadNext

@@ -33,6 +33,8 @@ sealed interface ExploreIntent {
 
     data class SelectChip(val chipId: String) : Feed
 
+    data class ApplyFilters(val tab: ExploreTab, val filters: ExploreFilters) : Feed
+
     data object Retry : Feed
 
     data object Refresh : Feed
@@ -228,6 +230,13 @@ class ExploreRuntime(
                     ),
                 )
             }
+            is ExploreIntent.ApplyFilters ->
+                requested
+                    .withFilters(intent.tab, intent.filters, current.selectedCityId)
+                    ?.let { updated ->
+                        viewerSessionCoordinator.invalidateFeedContext()
+                        load(updated)
+                    }
             ExploreIntent.Retry -> {
                 viewerSessionCoordinator.durableInteractions.retry(sourceScope)
                 load(current.toLoadRequest())
@@ -1372,6 +1381,7 @@ internal fun ExploreUiState.toLoadRequest(): ExploreLoadRequest = ExploreLoadReq
     selectedTab = selectedTab,
     selectedChipId = selectedChipId,
     selectedCityId = selectedCityId,
+    filters = filters,
 )
 
 private fun ExploreUiState.canAttemptAppend(): Boolean =

@@ -206,13 +206,14 @@ Feuille de route et gates : [docs/v1-production-delivery.md](docs/v1-production-
           v1, tri serveur par onglet, pagination liée au curseur/snapshot, validation cumulative des
           deux sponsors, cache `explore-feed:v2` dans Room v3 avec lecture de secours v1, puis cartes
           natives Android/iOS alignées sur l'alt, la date, « Terminé » et « Sponsorisé ».
-        - [ ] EXPLORE-002B2B2 — Après arbitrage Produit, livrer le drawer avancé Android/iOS et ses
-          contrats : bornes prix, presets de dates civiles du Bénin, éventuel multi-ville, compteur
-          live et recherche filtrée coordonnée avec SEARCH-001B, sans filtrage ni reclassement local.
+        - [ ] EXPLORE-002B2B2 — Livrer les filtres avancés Android/iOS avec le classement serveur.
+          - [ ] Qualifier sur les deux plateformes les prix en XOF pour les établissements,
+            les périodes civiles du Bénin pour les événements, la réinitialisation et le cache
+            associé à chaque filtre.
           - [ ] Décider si le multi-ville étend le RPC actuel, qui accepte une seule ville, ou reste
             hors de ce contrat versionné.
           - [ ] Décider le coût et l'autorité du compteur live ainsi que le partage des filtres entre
-            Explore et Search avant d'ajouter une surface UI.
+            Explore et Search avant d'étendre le premier lot.
   - [x] PR-EXPLORE-002A — Tête de la PR `#41` intégrée dans `main` via `#50` après le run
     `30723036248` vert pour `quality`, iOS et Android API 30/31/36 ; PR source fermée avec commentaire
     de supersession.
@@ -260,7 +261,8 @@ Feuille de route et gates : [docs/v1-production-delivery.md](docs/v1-production-
     - [x] SEARCH-001B1 — Intégrer les suggestions Android/iOS et vérifier le RPC public en mode
       invité sur staging. La réponse est bornée à six fiches publiées et le catalogue en cache
       sert de repli hors ligne. Les frappes restent hors de l'historique de recherche.
-    - [ ] Vérifier la saisie, la sélection et l'ouverture de la fiche sur le Tecno et sur un iPhone.
+    - [x] Vérifier la saisie, la sélection et l'ouverture de la fiche sur le Tecno.
+    - [ ] Vérifier le même parcours sur un iPhone physique.
 - [ ] DETAIL-001 — Livrer le DetailSheet paramétrable avec médias officiels, champs typés, carte et billetterie externe.
   - [x] DETAIL-001A — Livrer le read model atomique publié-only `get_catalog_detail_v1`, ses champs typés,
     contraintes/ACL, son mapping KMP strict et les garde-fous honnêtes du mur Android.
@@ -387,6 +389,8 @@ Feuille de route et gates : [docs/v1-production-delivery.md](docs/v1-production-
   accessibilité et builds signés avant d'ouvrir la cohorte ; provisioning et preuves opérateur suivis
   dans [l'issue #61](https://github.com/urbainmorel/KWABOR/issues/61). La réussite du job CI
   `supabase_database` sur une base éphémère ne clôt pas ce ticket.
+  - Le 8 décembre 2026, le mainteneur reporte la distribution interne en attendant les comptes
+    Apple Developer et Google Play Console et poursuit le développement V1.
   - [x] BETA-STAGING-001A — Les Environments GitHub sont sans bypass administrateur et limités aux
     branches protégées. L'accès staging via pooler TLS et la politique du mainteneur unique sur
     `main` pour le catalogue fictif sont validés. L’ADR-0039 définit la politique de mainteneur

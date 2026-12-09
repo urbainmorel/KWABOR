@@ -3,11 +3,14 @@ package com.kwabor.shared.data.explore
 import com.kwabor.shared.domain.catalog.ListingClass
 import com.kwabor.shared.domain.catalog.ListingFilters
 import com.kwabor.shared.domain.catalog.ListingType
+import com.kwabor.shared.domain.explore.ExploreEventWindow
 import com.kwabor.shared.domain.explore.ExploreFeedQuery
+import com.kwabor.shared.domain.explore.ExplorePriceRange
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 class ExploreFeedCacheKeyTest {
@@ -62,5 +65,26 @@ class ExploreFeedCacheKeyTest {
         assertFailsWith<IllegalArgumentException> {
             ExploreFeedQuery(filters = ListingFilters(listingType = ListingType.Place, onlyPublished = false))
         }
+    }
+
+    @Test
+    fun priceBoundsAndWindowEndpointsCreateDistinctCacheEntries() {
+        val establishments = ExploreFeedQuery(filters = ListingFilters(listingType = ListingType.Establishment))
+        val withMinimum = establishments.copy(priceRange = ExplorePriceRange(minimumXof = 0))
+        val withMaximum = establishments.copy(priceRange = ExplorePriceRange(maximumXof = 0))
+        assertNotEquals(establishments.toCacheKey(), withMinimum.toCacheKey())
+        assertNotEquals(withMinimum.toCacheKey(), withMaximum.toCacheKey())
+
+        val events = ExploreFeedQuery(filters = ListingFilters(listingType = ListingType.Event))
+        val withWindow = events.copy(eventWindow = ExploreEventWindow(1_000L, 2_000L))
+        assertNotEquals(events.toCacheKey(), withWindow.toCacheKey())
+        assertNotEquals(
+            withWindow.toCacheKey(),
+            events.copy(eventWindow = ExploreEventWindow(1_001L, 2_000L)).toCacheKey(),
+        )
+        assertNotEquals(
+            withWindow.toCacheKey(),
+            events.copy(eventWindow = ExploreEventWindow(1_000L, 2_001L)).toCacheKey(),
+        )
     }
 }

@@ -195,6 +195,7 @@ data class KwaborStrings(
     val favorites: FavoritesStrings,
     val detail: CatalogDetailStrings,
     val exploreDate: ExploreDateStrings,
+    val exploreFilters: ExploreFilterStrings = frenchExploreFilterStrings,
 )
 
 fun stringsFor(locale: AppLocale): KwaborStrings = when (locale) {
