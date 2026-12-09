@@ -60,6 +60,7 @@ import com.kwabor.android.ui.screens.auth.AuthPasswordField
 import com.kwabor.android.ui.screens.auth.AuthPasswordFieldOptions
 import com.kwabor.android.ui.screens.auth.GoogleSignInButton
 import com.kwabor.shared.domain.auth.AuthenticationMethod
+import com.kwabor.shared.domain.auth.LegalDocumentType
 import com.kwabor.shared.domain.observability.ObservabilityConsent
 import com.kwabor.shared.i18n.KwaborStrings
 
@@ -77,6 +78,11 @@ internal data class SettingsPrivacyActions(
     val onAnalyticsConsentChanged: (Boolean) -> Boolean,
     val onDiagnosticsConsentChanged: (Boolean) -> Boolean,
     val onRemoteConfigurationConsentChanged: (Boolean) -> Boolean,
+)
+
+internal data class SettingsAboutActions(
+    val loadDocumentUrl: suspend (LegalDocumentType) -> String?,
+    val openDocument: (String) -> Boolean,
 )
 
 internal data class SettingsScreenCallbacks(

@@ -16,11 +16,6 @@ import com.kwabor.shared.i18n.SettingsStrings
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
-internal data class SettingsAboutActions(
-    val loadDocumentUrl: suspend (LegalDocumentType) -> String?,
-    val openDocument: (String) -> Boolean,
-)
-
 @Composable
 internal fun SettingsAboutSection(strings: SettingsStrings, actions: SettingsAboutActions) {
     var requestedDocument by remember { mutableStateOf<LegalDocumentType?>(null) }
