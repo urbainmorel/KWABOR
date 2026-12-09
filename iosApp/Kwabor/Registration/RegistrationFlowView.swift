@@ -410,10 +410,8 @@ private struct RegistrationStepContent: View {
     }
 
     private var legalAcceptanceText: AttributedString? {
-        guard let terms = state.termsDocument.flatMap({ URL(string: $0.url) }),
-              let privacy = state.privacyDocument.flatMap({ URL(string: $0.url) }),
-              terms.scheme?.lowercased() == secureScheme, terms.host != nil,
-              privacy.scheme?.lowercased() == secureScheme, privacy.host != nil else {
+        guard let terms = legalDocumentURL(state.termsDocument?.url),
+              let privacy = legalDocumentURL(state.privacyDocument?.url) else {
             return nil
         }
         var termsLabel = AttributedString(store.strings.registrationTermsLabel)
@@ -535,4 +533,16 @@ private enum RegistrationAccessibilityFocus: Hashable {
 private let availableCurrencies: [KwaborCurrency] = [.xof, .ngn, .usd, .eur]
 private let otpCodeLength = 6
 private let minimumPasswordLength = 8
-private let secureScheme = "https"
+func legalDocumentURL(_ rawURL: String?) -> URL? {
+    guard let rawURL,
+          (9...2048).contains(rawURL.utf8.count),
+          rawURL.rangeOfCharacter(from: .whitespacesAndNewlines) == nil,
+          rawURL.rangeOfCharacter(from: .controlCharacters) == nil,
+          let components = URLComponents(string: rawURL),
+          components.scheme?.lowercased() == "https",
+          let host = components.host, !host.isEmpty,
+          components.user == nil, components.password == nil else {
+        return nil
+    }
+    return components.url
+}

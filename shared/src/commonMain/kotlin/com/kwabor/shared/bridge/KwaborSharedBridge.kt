@@ -4,6 +4,7 @@ import com.kwabor.shared.domain.i18n.AppLocale
 import com.kwabor.shared.i18n.OnboardingStrings
 import com.kwabor.shared.i18n.stringsFor
 import com.kwabor.shared.i18n.toOnboardingStrings
+import com.kwabor.shared.presentation.auth.AuthPresenter
 import com.kwabor.shared.presentation.detail.CatalogDetailDeepLinkParser
 import com.kwabor.shared.presentation.detail.CatalogDetailDeepLinkResult
 import com.kwabor.shared.presentation.navigation.RootDeepLinkParser
@@ -17,6 +18,7 @@ import com.kwabor.shared.presentation.onboarding.OnboardingEntryResolver
 class KwaborSharedBridge internal constructor(
     val hasCatalogConfiguration: Boolean,
     private val rootNavigationProfile: RootNavigationProfile = RootNavigationProfile.Full,
+    val authPresenter: AuthPresenter? = null,
 ) {
     constructor() : this(hasCatalogConfiguration = false)
 

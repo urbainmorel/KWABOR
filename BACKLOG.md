@@ -322,6 +322,8 @@ Feuille de route et gates : [docs/v1-production-delivery.md](docs/v1-production-
       avec cloisonnement par session, synchronisation bidirectionnelle avec Explore, pagination et
       accessibilité ; conserver Room et l'outbox persistante dans SYNC-001.
 - [ ] SETTINGS-001 — Livrer sécurité, sessions, préférences, thème, langue/devise/date, légal et Danger Zone.
+  - [x] Afficher la version de l’application et ouvrir les CGU et la politique de confidentialité
+    actives depuis Paramètres → À propos sur Android et iOS.
   - [x] SETTINGS-001A — Séparer Profil et Paramètres sur Android/iOS, afficher l'identité et la méthode
     de connexion, puis livrer déconnexion et suppression de compte sans faux réglage.
   - [x] SETTINGS-001B — Exposer les trois consentements d'observabilité réels dans Paramètres sur

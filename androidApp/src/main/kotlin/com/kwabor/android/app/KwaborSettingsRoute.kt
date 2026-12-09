@@ -9,11 +9,13 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
+import com.kwabor.android.auth.LegalDocumentOpenResult
 import com.kwabor.android.observability.AndroidObservabilityController
 import com.kwabor.android.ui.screens.profile.ProfileScreen
 import com.kwabor.android.ui.screens.profile.ProfileScreenActions
 import com.kwabor.android.ui.screens.profile.ProfileScreenUiModel
 import com.kwabor.android.ui.screens.settings.ProfileDetailsEditor
+import com.kwabor.android.ui.screens.settings.SettingsAboutActions
 import com.kwabor.android.ui.screens.settings.SettingsPrivacyActions
 import com.kwabor.android.ui.screens.settings.SettingsScreen
 import com.kwabor.android.ui.screens.settings.SettingsScreenCallbacks
@@ -76,6 +78,12 @@ internal fun NavGraphBuilder.settingsRoute(
                 privacy = rememberSettingsPrivacyActions(
                     controller = dependencies.observabilityController,
                     ownerUserId = ownerUserId,
+                ),
+                about = SettingsAboutActions(
+                    loadDocumentUrl = dependencies.authViewModel::activeLegalDocumentUrl,
+                    openDocument = { url ->
+                        dependencies.legalDocumentLauncher.openHttps(url) == LegalDocumentOpenResult.Opened
+                    },
                 ),
                 onBack = { navController.popBackStack() },
             ),
