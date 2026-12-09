@@ -245,6 +245,7 @@ internal data class HomeShellDependencies(
     val exploreFirstUsableViewportReporter: AndroidExploreFirstUsableViewportReporter,
     val listingMediaUrlPolicy: ListingMediaUrlPolicy,
     val detailExternalActionLauncher: DetailExternalActionLauncher,
+    val legalDocumentLauncher: LegalDocumentLauncher,
     val rootNavigationProfile: RootNavigationProfile,
     val profileDetailsPresenter: ProfileDetailsPresenter?,
 ) {
@@ -261,6 +262,7 @@ internal data class HomeShellDependencies(
         exploreFirstUsableViewportReporter = dependencies.exploreFirstUsableViewportReporter,
         listingMediaUrlPolicy = dependencies.listingMediaUrlPolicy,
         detailExternalActionLauncher = dependencies.detailExternalActionLauncher,
+        legalDocumentLauncher = dependencies.legalDocumentLauncher,
         rootNavigationProfile = dependencies.rootNavigationProfile,
         profileDetailsPresenter = dependencies.profileDetailsPresenter,
     )

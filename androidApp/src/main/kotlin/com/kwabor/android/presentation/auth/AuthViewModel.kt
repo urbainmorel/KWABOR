@@ -2,6 +2,8 @@ package com.kwabor.android.presentation.auth
 
 import android.app.Activity
 import androidx.lifecycle.ViewModel
+import com.kwabor.shared.domain.auth.LegalDocumentType
+import com.kwabor.shared.domain.i18n.AppLocale
 import com.kwabor.shared.i18n.KwaborStrings
 import com.kwabor.shared.presentation.auth.AuthUiState
 import com.kwabor.shared.presentation.auth.RegistrationUiState
@@ -103,6 +105,9 @@ internal class AuthViewModel(
         if (promoterActivationCoordinator.blocks(intent)) return
         dispatch(intent)
     }
+
+    suspend fun activeLegalDocumentUrl(type: LegalDocumentType): String? =
+        dependencies.authPresenter.activeLegalDocumentUrl(type, AppLocale.French)
 
     private fun dispatch(intent: AuthIntent) {
         when (intent) {

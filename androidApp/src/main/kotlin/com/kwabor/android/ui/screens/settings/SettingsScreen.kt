@@ -60,6 +60,7 @@ import com.kwabor.android.ui.screens.auth.AuthPasswordField
 import com.kwabor.android.ui.screens.auth.AuthPasswordFieldOptions
 import com.kwabor.android.ui.screens.auth.GoogleSignInButton
 import com.kwabor.shared.domain.auth.AuthenticationMethod
+import com.kwabor.shared.domain.auth.LegalDocumentType
 import com.kwabor.shared.domain.observability.ObservabilityConsent
 import com.kwabor.shared.i18n.KwaborStrings
 
@@ -79,9 +80,15 @@ internal data class SettingsPrivacyActions(
     val onRemoteConfigurationConsentChanged: (Boolean) -> Boolean,
 )
 
+internal data class SettingsAboutActions(
+    val loadDocumentUrl: suspend (LegalDocumentType) -> String?,
+    val openDocument: (String) -> Boolean,
+)
+
 internal data class SettingsScreenCallbacks(
     val account: SettingsScreenActions,
     val privacy: SettingsPrivacyActions,
+    val about: SettingsAboutActions,
     val onBack: () -> Unit,
 )
 
@@ -134,6 +141,7 @@ internal object SettingsScreen {
         val scaffoldActions = SettingsScaffoldActions(
             account = callbacks.account,
             privacy = sectionActions,
+            about = callbacks.about,
             onBack = callbacks.onBack,
             profileEditor = profileEditor,
         )
@@ -155,6 +163,7 @@ internal object SettingsScreen {
 private data class SettingsScaffoldActions(
     val account: SettingsScreenActions,
     val privacy: PrivacySectionActions,
+    val about: SettingsAboutActions,
     val onBack: () -> Unit,
     val profileEditor: @Composable () -> Unit,
 )
@@ -247,6 +256,8 @@ private fun SettingsContent(
             strings = strings,
             actions = actions.privacy,
         )
+        Spacer(Modifier.height(KwaborSpacing.Xxxl))
+        SettingsAboutSection(strings = strings.settings, actions = actions.about)
         Spacer(Modifier.height(KwaborSpacing.Xxxl))
         DangerZone(
             authAccessState = model.authAccessState,
@@ -396,7 +407,7 @@ private fun SignOutDangerAction(
 }
 
 @Composable
-private fun SectionHeading(title: String, isDestructive: Boolean = false) {
+internal fun SectionHeading(title: String, isDestructive: Boolean = false) {
     Text(
         text = title,
         modifier = Modifier.semantics { heading() },

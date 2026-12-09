@@ -451,6 +451,7 @@ private struct RootDestinationContent: View {
                     authenticationMethodName: displayedAuthenticationMethodName,
                     accountIdentity: accountSessionIdentity,
                     profileDetailsPresenter: profileDetailsPresenter,
+                    authPresenter: bridge.authPresenter,
                     observabilityConsent: observabilityConsent,
                     observabilityConsentErrorMessage: observabilityConsentErrorMessage,
                     accountSecurityController: accountSecurityController,
@@ -548,6 +549,7 @@ private struct AccountSettingsView: View {
     let authenticationMethodName: String
     let accountIdentity: String?
     let profileDetailsPresenter: ProfileDetailsPresenter?
+    let authPresenter: AuthPresenter?
     let observabilityConsent: ObservabilityConsent
     let observabilityConsentErrorMessage: String?
     let accountSecurityController: IosAuthController?
@@ -584,6 +586,7 @@ private struct AccountSettingsView: View {
                     errorMessage: observabilityConsentErrorMessage,
                     onConsentChanged: onObservabilityConsentChanged
                 )
+                SettingsAboutSection(strings: settingsStrings, authPresenter: authPresenter)
                 AccountDangerZoneSection(
                     controller: accountSecurityController,
                     strings: onboardingStrings,
@@ -606,6 +609,58 @@ private struct AccountSettingsView: View {
         .navigationTitle(settingsStrings.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
+    }
+}
+
+private struct SettingsAboutSection: View {
+    let strings: SettingsStrings
+    let authPresenter: AuthPresenter?
+
+    @Environment(\.openURL) private var openURL
+    @State private var requestedDocument: LegalDocumentType?
+    @State private var openFailed = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: KwaborDesignTokens.Spacing.sm) {
+            Text(strings.aboutSectionTitle)
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+            if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
+                Text("\(strings.versionLabel) \(version)")
+                    .foregroundStyle(.secondary)
+            }
+            Button(strings.termsDocumentTitle) { requestedDocument = .terms }
+                .disabled(requestedDocument != nil)
+            Button(strings.privacyDocumentTitle) { requestedDocument = .privacypolicy }
+                .disabled(requestedDocument != nil)
+            if requestedDocument != nil { ProgressView() }
+            if openFailed {
+                Text(strings.legalDocumentOpenFailed)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .buttonStyle(.bordered)
+        .task(id: requestedDocument) { await openRequestedDocument() }
+    }
+
+    @MainActor
+    private func openRequestedDocument() async {
+        guard let type = requestedDocument else { return }
+        openFailed = false
+        let rawURL = try? await authPresenter?.activeLegalDocumentUrl(type: type, locale: .french)
+        guard !Task.isCancelled else { return }
+        guard let url = legalDocumentURL(rawURL) else {
+            openFailed = true
+            requestedDocument = nil
+            return
+        }
+        openURL(url) { accepted in
+            Task { @MainActor in
+                openFailed = !accepted
+                requestedDocument = nil
+            }
+        }
     }
 }
 
