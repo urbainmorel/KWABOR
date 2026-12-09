@@ -2,7 +2,7 @@
 
 Le [PRD §6.7](../../PRD.md) et le [DetailSheet](../../DESIGN.md) prévoient des avis par lots de trois, triés par date ou par note. L'écriture exige un compte. Un avis peut recevoir des likes et une réponse du gérant. Le gérant doit disposer des droits sur la fiche.
 
-Les fiches Android et iOS affichent déjà la note et le nombre d'avis transmis par le catalogue. Le schéma actuel ne contient ni table d'avis ni contrat paginé. Les prénoms et noms du profil sont facultatifs et le modèle public ne dispose pas d'un pseudonyme configurable. Le nom à afficher à côté d'un avis reste à décider avant de définir la projection publique.
+Les fiches Android et iOS affichent déjà la note et le nombre d'avis transmis par le catalogue. À l'ouverture de cet audit, le schéma ne contenait ni table d'avis ni contrat paginé. Le propriétaire a retenu le prénom du profil, puis un pseudonyme si le prénom est absent. La décision et ses règles figurent dans l'[ADR-0042](../adr/0042-published-listing-reviews-and-author-name.md).
 
 ## Périmètre proposé
 
