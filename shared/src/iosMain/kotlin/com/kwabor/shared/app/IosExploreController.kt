@@ -5,6 +5,7 @@ import com.kwabor.shared.domain.observability.AnalyticsEvent
 import com.kwabor.shared.i18n.KwaborStrings
 import com.kwabor.shared.i18n.stringsFor
 import com.kwabor.shared.presentation.explore.ExploreEffect
+import com.kwabor.shared.presentation.explore.ExploreFilters
 import com.kwabor.shared.presentation.explore.ExploreIntent
 import com.kwabor.shared.presentation.explore.ExplorePresenter
 import com.kwabor.shared.presentation.explore.ExploreRuntime
@@ -75,6 +76,10 @@ class IosExploreFeedActions internal constructor(
 
     fun selectChip(chipId: String) {
         dispatch(ExploreIntent.SelectChip(chipId))
+    }
+
+    fun applyFilters(tab: ExploreTab, filters: ExploreFilters) {
+        dispatch(ExploreIntent.ApplyFilters(tab, filters))
     }
 
     fun retry() {

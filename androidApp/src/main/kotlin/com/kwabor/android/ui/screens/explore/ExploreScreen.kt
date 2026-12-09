@@ -73,6 +73,7 @@ import com.kwabor.android.ui.components.PriceTagMode
 import com.kwabor.android.ui.components.PriceTagOptions
 import com.kwabor.shared.i18n.KwaborStrings
 import com.kwabor.shared.presentation.explore.ExploreChip
+import com.kwabor.shared.presentation.explore.ExploreFilters
 import com.kwabor.shared.presentation.explore.ExploreListingItem
 import com.kwabor.shared.presentation.explore.ExploreTab
 import com.kwabor.shared.presentation.explore.ExploreUiState
@@ -111,18 +112,13 @@ fun ExploreScreen(
             actions = actions,
         )
     }
-    if (state.isCitySelectorOpen) {
-        ExploreCitySelectorSheet(
-            state = state,
-            strings = strings,
-            actions = actions,
-        )
-    }
+    ExploreScreenSheets(model, strings, actions)
 }
 
 data class ExploreScreenUiModel(
     val state: ExploreUiState,
     val searchState: SearchUiState = SearchUiState(),
+    val showsFilters: Boolean = false,
     val showGuideDiscoveryEntry: Boolean = true,
     val viewportPerformance: ExploreViewportPerformanceBinding = ExploreViewportPerformanceBinding.Disabled,
 )
@@ -147,7 +143,12 @@ private fun ExploreContent(
         showGuideDiscoveryEntry = model.showGuideDiscoveryEntry,
         actions = actions,
     )
-    val explorePaginationGuard = remember(state.selectedTab, state.selectedChipId, state.selectedCityId) {
+    val explorePaginationGuard = remember(
+        state.selectedTab,
+        state.selectedChipId,
+        state.selectedCityId,
+        state.filters,
+    ) {
         ExplorePaginationGuard()
     }
     val searchPaginationGuard = remember { SearchPaginationGuard() }
@@ -406,6 +407,14 @@ private fun LazyGridScope.exploreGridItems(
             KwaborSkeletonCard(modifier = Modifier.clearAndSetSemantics {})
         }
         state.hasError -> stateMessageItem(strings.errorStateTitle, state.errorMessage, strings, actions.onRetry)
+        state.isEmpty && state.filters.isActive -> item(span = { GridItemSpan(maxLineSpan) }) {
+            KwaborStateMessage(
+                title = strings.exploreFilters.emptyTitle,
+                supportingText = null,
+                actionLabel = strings.exploreFilters.reset,
+                onAction = { actions.onFiltersApplied?.invoke(state.selectedTab, ExploreFilters()) },
+            )
+        }
         state.isEmpty -> stateMessageItem(
             strings.emptyStateTitle,
             strings.exploreEmptyMessage,
@@ -493,7 +502,7 @@ private fun ExploreHeader(
             )
         }
         ExploreTabs(state.selectedTab, strings, actions.onTabSelected)
-        ExploreSearchControl(state = searchState, strings = strings, actions = actions)
+        ExploreSearchAndFilters(state, searchState, strings, actions)
         if (!searchState.isActive || searchState.scope == SearchScope.ActiveTab) {
             ExploreChips(state.chips, state.selectedChipId, actions.onChipSelected)
         }

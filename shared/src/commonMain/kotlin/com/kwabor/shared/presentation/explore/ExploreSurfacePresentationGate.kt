@@ -3,6 +3,7 @@ package com.kwabor.shared.presentation.explore
 enum class ExploreSurfacePresentationKind {
     CitySelector,
     CatalogDetail,
+    Filters,
 }
 
 data class ExploreSurfacePresentationToken(

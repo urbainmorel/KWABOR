@@ -39,8 +39,13 @@ internal class OfflineFirstExploreFeedRepository(
 
     override suspend fun readCached(query: ExploreFeedQuery): DomainResult<ExploreFeedSnapshot?> {
         return when (val current = readCached(query, query.toCacheKey())) {
-            is DomainResult.Success -> current.value?.let { DomainResult.Success(it) }
-                ?: readCached(query, query.toLegacyCacheKey())
+            is DomainResult.Success -> if (
+                current.value == null && query.priceRange.isEmpty && query.eventWindow == null
+            ) {
+                readCached(query, query.toLegacyCacheKey())
+            } else {
+                current
+            }
             is DomainResult.Failure -> current
         }
     }
@@ -411,6 +416,9 @@ private fun ExploreFeedQuery.toCatalogRequest(cursor: String?): ExploreCatalogRe
             ListingType.Establishment,
             -> ExploreSort.Popularity
         },
+        priceMinXof = priceRange.minimumXof?.toLong(),
+        priceMaxXof = priceRange.maximumXof?.toLong(),
+        eventWindow = eventWindow,
         cursor = cursor,
         limit = pageSize,
     )

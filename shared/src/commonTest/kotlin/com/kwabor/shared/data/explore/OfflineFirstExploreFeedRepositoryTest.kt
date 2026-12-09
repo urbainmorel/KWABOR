@@ -10,11 +10,13 @@ import com.kwabor.shared.domain.catalog.ListingType
 import com.kwabor.shared.domain.core.DomainError
 import com.kwabor.shared.domain.core.DomainResult
 import com.kwabor.shared.domain.explore.ExploreCatalogPage
+import com.kwabor.shared.domain.explore.ExploreEventWindow
 import com.kwabor.shared.domain.explore.ExploreFeedCacheOperation
 import com.kwabor.shared.domain.explore.ExploreFeedQuery
 import com.kwabor.shared.domain.explore.ExploreFeedSnapshot
 import com.kwabor.shared.domain.explore.ExploreFeedSource
 import com.kwabor.shared.domain.explore.ExploreFeedWarning
+import com.kwabor.shared.domain.explore.ExplorePriceRange
 import com.kwabor.shared.domain.explore.ExploreSort
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -145,6 +147,34 @@ class OfflineFirstExploreFeedRepositoryCacheAndRefreshTest {
             ExploreSort.Popularity,
             catalog.exploreCatalogRequests.single().sort,
         )
+    }
+
+    @Test
+    fun refreshPassesFiltersToTheServerAndPersistsSeparateSnapshots() = runTest {
+        val catalog = FakeExploreCatalogRepository().apply {
+            repeat(2) { listingResults += DomainResult.Success(ListingSummaryPage(emptyList(), nextCursor = null)) }
+        }
+        val wall = FakeExploreWallCache()
+        val repository = repository(catalog = catalog, wall = wall)
+        val establishments = ExploreFeedQuery(
+            filters = ListingFilters(listingType = ListingType.Establishment),
+            priceRange = ExplorePriceRange(minimumXof = 0, maximumXof = 4_000),
+        )
+        val events = ExploreFeedQuery(
+            filters = ListingFilters(listingType = ListingType.Event),
+            eventWindow = ExploreEventWindow(1_000L, 2_000L),
+        )
+
+        assertIs<DomainResult.Success<ExploreFeedSnapshot>>(repository.refresh(establishments))
+        assertIs<DomainResult.Success<ExploreFeedSnapshot>>(repository.refresh(events))
+
+        val (priceRequest, dateRequest) = catalog.exploreCatalogRequests
+        assertEquals(0L, priceRequest.priceMinXof)
+        assertEquals(4_000L, priceRequest.priceMaxXof)
+        assertNull(priceRequest.eventWindow)
+        assertEquals(events.eventWindow, dateRequest.eventWindow)
+        assertNull(dateRequest.priceMinXof)
+        assertEquals(listOf(establishments.toCacheKey(), events.toCacheKey()), wall.writes.map { it.snapshotKey })
     }
 
     @Test

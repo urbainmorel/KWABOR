@@ -2080,14 +2080,14 @@ private let catalogDetailDidRemoveSection = sourceSection(
     from: "private func catalogDetailPresentationDidRemove(_ token:",
     until: "private var destinationBinding"
 )
-private let citySelectorDismissRequestSection = sourceSection(
+private let headerSheetDismissRequestSection = sourceSection(
     exploreViewSource,
-    from: "private func dismissCitySelectorSheetPresentation()",
-    until: "private func citySelectorPresentationDidRemove"
+    from: "private func dismissHeaderSheetPresentation()",
+    until: "private func headerSheetPresentationDidRemove"
 )
-private let citySelectorDidRemoveSection = sourceSection(
+private let headerSheetDidRemoveSection = sourceSection(
     exploreViewSource,
-    from: "private func citySelectorPresentationDidRemove(_ token:",
+    from: "private func headerSheetPresentationDidRemove(_ token:",
     until: "private func gridColumns"
 )
 private let sheetDismissalObserverSection = sourceSection(
@@ -2100,7 +2100,7 @@ expect(
         contentViewSource.contains("token: presentation.token") &&
         contentViewSource.contains(".id(presentation.id)") &&
         contentViewSource.components(separatedBy: ".sheet(").count - 1 == 1 &&
-        exploreViewSource.contains(".sheet(item: citySelectorBinding) { presentation in") &&
+        exploreViewSource.contains(".sheet(item: headerSheetBinding) { presentation in") &&
         exploreViewSource.contains("token: presentation.token") &&
         exploreViewSource.contains(".id(presentation.id)") &&
         exploreViewSource.components(separatedBy: ".sheet(").count - 1 == 1 &&
@@ -2108,10 +2108,11 @@ expect(
         exploreViewSource.contains("onAttached: store.surfacePresentationAttached") &&
         contentViewSource.contains("surfacePresentationStarted(.catalogdetail)") &&
         exploreViewSource.contains("surfacePresentationStarted(.cityselector)") &&
+        exploreViewSource.contains("surfacePresentationStarted(.filters)") &&
         !contentViewSource.contains("surfacePresentationStarted(.catalogDetail)") &&
         !exploreViewSource.contains("surfacePresentationStarted(.citySelector)") &&
         catalogDetailDidRemoveSection.contains("surfacePresentationRemoved(token)") &&
-        citySelectorDidRemoveSection.contains("surfacePresentationRemoved(token)"),
+        headerSheetDidRemoveSection.contains("surfacePresentationRemoved(token)"),
     "Each Explore sheet instance must complete with its own immutable presentation token."
 )
 expect(
@@ -2134,26 +2135,26 @@ expect(
             before: "catalogDetailSheetPresentation = nil",
             in: catalogDetailDismissRequestSection
         ) &&
-        citySelectorDismissRequestSection.contains(
+        headerSheetDismissRequestSection.contains(
             "surfacePresentationDismissRequested(presentation.token)"
         ) &&
         sourceContains(
             "surfacePresentationDismissRequested(presentation.token)",
-            before: "citySelectorSheetPresentation = nil",
-            in: citySelectorDismissRequestSection
+            before: "headerSheetPresentation = nil",
+            in: headerSheetDismissRequestSection
         ) &&
         contentViewSource.components(
             separatedBy: "catalogDetailSheetPresentation = nil"
         ).count - 1 == 1 &&
         exploreViewSource.components(
-            separatedBy: "citySelectorSheetPresentation = nil"
+            separatedBy: "headerSheetPresentation = nil"
         ).count - 1 == 1 &&
         contentViewSource.components(
             separatedBy: "dismissCatalogDetailSheetPresentation()"
         ).count - 1 == 4 &&
         exploreViewSource.components(
-            separatedBy: "dismissCitySelectorSheetPresentation()"
-        ).count - 1 == 4 &&
+            separatedBy: "dismissHeaderSheetPresentation()"
+        ).count - 1 == 5 &&
         sheetDismissalObserverSection.contains("private let token: ExploreSurfacePresentationToken") &&
         sheetDismissalObserverSection.contains("private var didDeliverAttachment = false") &&
         sheetDismissalObserverSection.contains("private var didDeliverRemoval = false") &&
