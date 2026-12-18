@@ -284,6 +284,8 @@ Feuille de route et gates : [docs/v1-production-delivery.md](docs/v1-production-
 - [ ] REVIEWS-001 — Ajouter avis paginés, création/édition, photos, likes et réponse Promoteur.
   - [ ] Qualifier le contrat de lecture des avis publiés et sa projection prénom ou pseudonyme
     sur la base éphémère, puis raccorder la section des avis sur les deux clients natifs.
+  - [ ] Qualifier la création et la modification par l’auteur, avec révision et mise en attente de
+    modération, puis raccorder le formulaire Android et iOS.
 - [ ] ACTIONS-001 — Ajouter partage, itinéraire, contact, signalement, guide et claim.
   - [x] ACTIONS-001A — Livrer les actions externes réellement disponibles sur Android/iOS : itinéraire,
     téléphone, WhatsApp, site, email, menu et billetterie, avec désactivation des événements terminés.
